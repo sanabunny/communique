@@ -280,7 +280,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 							feedrow.copyFeedURL.connect (copySelectedFeedURL);
 							feedrow.deselectRow.connect (deselectRow);
 							feedrow.drag_begin.connect ((context) => {
-								onDragBegin (context);
+								onDragBegin ();
 								showNewCategory ();
 							});
 							feedrow.drag_failed.connect (onDragEnd);
@@ -304,7 +304,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 				feedrow.moveUP.connect (moveUP);
 				feedrow.deselectRow.connect (deselectRow);
 				feedrow.drag_begin.connect ((context) => {
-					onDragBegin (context);
+					onDragBegin ();
 					showNewCategory ();
 				});
 				feedrow.drag_failed.connect (onDragEnd);
@@ -552,7 +552,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 					CategoryRow.moveUP.connect (moveUP);
 					CategoryRow.deselectRow.connect (deselectRow);
 					CategoryRow.drag_begin.connect ((context) => {
-						onDragBegin (context);
+						onDragBegin ();
 						if (supportMultiLevelCategories)
 						{
 							showNewCategory ();
@@ -931,9 +931,7 @@ public void copySelectedFeedURL (string feed_id) {
 		  string feed_url = feed.getXmlUrl ();
 			if (feed_url != null) {
 				Gdk.Display display = MainWindow.get_default ().get_display ();
-				Gtk.Clipboard clipboard = Gtk.Clipboard.get_for_display (display, Gdk.SELECTION_CLIPBOARD);
-
-				clipboard.set_text (feed_url, feed_url.length);
+				display.get_clipboard ().set_text (feed_url);
 			}
 		}
 	}
@@ -1036,7 +1034,7 @@ private void removeRow (Gtk.Widget? row, int duration = 700) {
 	}
 }
 
-private void onDragBegin (Gdk.DragContext context) {
+private void onDragBegin () {
 	Logger.debug ("FeedList: onDragBegin");
 
 	// save current state
@@ -1088,7 +1086,7 @@ private void showNewCategory () {
 	newRow.reveal (true);
 }
 
-private bool onDragEnd (Gdk.DragContext context, Gtk.DragResult result) {
+private bool onDragEnd () {
 	Logger.debug ("FeedList: onDragEnd");
 	var FeedChildList = m_list.get_children ();
 	foreach (Gtk.Widget row in FeedChildList) {

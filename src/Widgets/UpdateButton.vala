@@ -55,16 +55,22 @@ public class FeedReader.UpdateButton : Gtk.Button {
 		if(m_hasPopup)
 		{
 			m_ProgressText = new Gtk.Label(Settings.state().get_string("sync-status"));
-			m_ProgressText.margin = 20;
-			m_Popover = new Gtk.Popover(this);
-			m_Popover.add(m_ProgressText);
-			this.button_press_event.connect(onClick);
+			m_ProgressText.margin_top = 20;
+			m_ProgressText.margin_bottom = 20;
+			m_ProgressText.margin_start = 20;
+			m_ProgressText.margin_end = 20;
+			m_Popover = new Gtk.Popover();
+			m_Popover.set_parent(this);
+			m_Popover.child = m_ProgressText;
+			var click = new Gtk.GestureClick();
+			click.button = 3;
+			click.pressed.connect(() => { onClick(); });
+			this.add_controller(click);
 		}
 
-		this.add(m_stack);
-		this.set_relief(Gtk.ReliefStyle.NONE);
-		this.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
-		this.set_focus_on_click(false);
+		this.child = m_stack;
+		this.has_frame = false;
+		this.focus_on_click = false;
 	}
 
 	public void updating(bool status, bool insensitive = true)
@@ -110,19 +116,12 @@ public class FeedReader.UpdateButton : Gtk.Button {
 		}
 	}
 
-	private bool onClick(Gdk.EventButton event)
+	private void onClick()
 	{
-		if(event.button != 3)
-		{
-			return false;
-		}
-
 		if(m_status && !m_Popover.get_visible())
 		{
-			return true;
+			m_Popover.popup();
 		}
-
-		return false;
 	}
 
 	public void setIcon(Gtk.Image icon)

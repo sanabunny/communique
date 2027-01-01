@@ -510,8 +510,8 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		return m_headerbar;
 	}
 
-	public void ArticleViewSendEvent (Gdk.EventKey event) {
-		m_article_view.sendEvent (event);
+	public void ArticleViewSendEvent (uint keyval, uint keycode, Gdk.ModifierType state) {
+		m_article_view.sendEvent (keyval, keycode, state);
 	}
 
 	public void clear () {

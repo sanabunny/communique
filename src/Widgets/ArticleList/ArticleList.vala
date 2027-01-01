@@ -74,8 +74,12 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_List2.loadDone.connect(checkForNewRows);
 		m_List1.balanceNextScroll.connect(m_scroll1.balanceNextScroll);
 		m_List2.balanceNextScroll.connect(m_scroll2.balanceNextScroll);
-		m_List1.key_press_event.connect(keyPressed);
-		m_List2.key_press_event.connect(keyPressed);
+		var key_ctrl1 = new Gtk.EventControllerKey();
+		key_ctrl1.key_pressed.connect(keyPressed);
+		m_List1.add_controller(key_ctrl1);
+		var key_ctrl2 = new Gtk.EventControllerKey();
+		key_ctrl2.key_pressed.connect(keyPressed);
+		m_List2.add_controller(key_ctrl2);
 		m_List1.drag_begin.connect((context) => {drag_begin(context);});
 		m_List2.drag_begin.connect((context) => {drag_begin(context);});
 		m_List1.drag_end.connect((context) => {drag_end(context);});
@@ -457,9 +461,9 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		removeInvisibleRows(direction);
 	}
 
-	private bool keyPressed(Gdk.EventKey event)
+	private bool keyPressed(uint keyval, uint keycode, Gdk.ModifierType state)
 	{
-		switch(event.keyval)
+		switch(keyval)
 		{
 			case Gdk.Key.Down:
 			int diff = m_currentList.move(true);

@@ -64,9 +64,12 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		}
 
 		this.set_titlebar (header_stack);
-		this.window_state_event.connect (onStateEvent);
-		this.key_press_event.connect (shortcuts);
-		this.add (m_overlay);
+		this.notify["fullscreened"].connect (onFullscreenChanged);
+		this.notify["maximized"].connect (onMaximizedChanged);
+		var key_ctrl = new Gtk.EventControllerKey ();
+		key_ctrl.key_pressed.connect ((keyval, keycode, state) => shortcuts (keyval, state));
+		this.add_controller (key_ctrl);
+		this.set_child (m_overlay);
 		this.set_events (Gdk.EventMask.KEY_PRESS_MASK);
 		// this.set_titlebar (m_simpleHeader);
 		this.set_title ("Communique");
@@ -83,8 +86,8 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 			showLogin ();
 		}
 
-		delete_event.connect ((event) => {
-			hide ();
+		close_request.connect (() => {
+			set_visible (false);
 			return true;
 		});
 	}
@@ -94,59 +97,48 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 	// 	return false;
 	// }
 
-	private bool onStateEvent (Gdk.EventWindowState event) {
-		if (event.type == Gdk.EventType.WINDOW_STATE) {
-			if (event.changed_mask == Gdk.WindowState.FULLSCREEN) {
-				Logger.debug ("MainWindow: fullscreen event");
-				if (ColumnView.get_default ().getSelectedArticle () == null) {
-					return true;
-				}
-
-				if (ColumnView.get_default ().isFullscreenVideo ()) {
-					if ((event.new_window_state & Gdk.WindowState.FULLSCREEN) != Gdk.WindowState.FULLSCREEN) {
-						ColumnView.get_default ().exitFullscreenVideo ();
-						show_header ();
-					}
-
-					base.window_state_event (event);
-					return true;
-				}
-
-				if ((event.new_window_state & Gdk.WindowState.FULLSCREEN) == Gdk.WindowState.FULLSCREEN) {
-					Logger.debug ("MainWindow: fullscreen event");
-					ColumnView.get_default ().hidePane ();
-					ColumnView.get_default ().enterFullscreenArticle ();
-					hide_header ();
-				} else {
-					ColumnView.get_default ().showPane ();
-					ColumnView.get_default ().leaveFullscreenArticle ();
-					show_header ();
-				}
-			} else if (event.changed_mask == Gdk.WindowState.MAXIMIZED) {
-				Logger.debug ("MainWindow: maximize event");
-				if (ColumnView.get_default ().getSelectedArticle () == null) {
-					if ((event.new_window_state & Gdk.WindowState.MAXIMIZED) == Gdk.WindowState.MAXIMIZED) {
-						maximize ();
-					} else {
-						unmaximize ();
-					}
-				} else if ((event.new_window_state & Gdk.WindowState.MAXIMIZED) == Gdk.WindowState.MAXIMIZED) {
-					Logger.debug ("MainWindow: maximize event");
-					ColumnView.get_default ().hidePane ();
-					ColumnView.get_default ().enterFullscreenArticle ();
-					hide_header ();
-					fullscreen ();
-				} else {
-					ColumnView.get_default ().showPane ();
-					ColumnView.get_default ().leaveFullscreenArticle ();
-					show_header ();
-					unfullscreen ();
-				}
-			}
+	private void onFullscreenChanged () {
+		Logger.debug ("MainWindow: fullscreen event");
+		if (ColumnView.get_default ().getSelectedArticle () == null) {
+			return;
 		}
 
-		base.window_state_event (event);
-		return false;
+		if (ColumnView.get_default ().isFullscreenVideo ()) {
+			if (!this.fullscreened) {
+				ColumnView.get_default ().exitFullscreenVideo ();
+				show_header ();
+			}
+			return;
+		}
+
+		if (this.fullscreened) {
+			ColumnView.get_default ().hidePane ();
+			ColumnView.get_default ().enterFullscreenArticle ();
+			hide_header ();
+		} else {
+			ColumnView.get_default ().showPane ();
+			ColumnView.get_default ().leaveFullscreenArticle ();
+			show_header ();
+		}
+	}
+
+	private void onMaximizedChanged () {
+		Logger.debug ("MainWindow: maximize event");
+		if (ColumnView.get_default ().getSelectedArticle () == null) {
+			return;
+		}
+
+		if (this.maximized) {
+			ColumnView.get_default ().hidePane ();
+			ColumnView.get_default ().enterFullscreenArticle ();
+			hide_header ();
+			fullscreen ();
+		} else {
+			ColumnView.get_default ().showPane ();
+			ColumnView.get_default ().leaveFullscreenArticle ();
+			show_header ();
+			unfullscreen ();
+		}
 	}
 
 	public void showOfflineContent () {
@@ -206,15 +198,13 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		Gtk.CssProvider provider = new Gtk.CssProvider ();
 		provider.load_from_resource (path);
 		weak Gdk.Display display = Gdk.Display.get_default ();
-		weak Gdk.Screen screen = display.get_default_screen ();
-		Gtk.StyleContext.add_provider_for_screen (screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER);
+		Gtk.StyleContext.add_provider_for_display (display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER);
 		return provider;
 	}
 
 	private void removeProvider (Gtk.CssProvider provider) {
 		weak Gdk.Display display = Gdk.Display.get_default ();
-		weak Gdk.Screen screen = display.get_default_screen ();
-		Gtk.StyleContext.remove_provider_for_screen (screen, provider);
+		Gtk.StyleContext.remove_provider_for_display (display, provider);
 	}
 
 	public void hide_header () {
@@ -414,19 +404,19 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 	}
 
 
-	private bool checkShortcut (Gdk.EventKey event, string gsettingKey) {
+	private bool checkShortcut (uint keyval, Gdk.ModifierType state, string gsettingKey) {
 		uint? key;
 		Gdk.ModifierType? mod;
 		string setting = Settings.keybindings ().get_string (gsettingKey);
 		Gtk.accelerator_parse (setting, out key, out mod);
 
-		if (key != null && Gdk.keyval_to_lower (event.keyval) == key) {
+		if (key != null && Gdk.keyval_to_lower (keyval) == key) {
 			if (mod == null || mod == 0) {
-				if (event.state == 16 || event.state == 0) {
+				if (state == 0) {
 					return true;
 				}
 			}
-			else if (mod in event.state) {
+			else if (mod in state) {
 				return true;
 			}
 		}
@@ -434,7 +424,7 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		return false;
 	}
 
-	private bool shortcuts (Gdk.EventKey event) {
+	private bool shortcuts (uint keyval, Gdk.ModifierType state) {
 		if (m_stack.get_visible_child_name () != "content") {
 			return false;
 		}
@@ -443,33 +433,33 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 			return false;
 		}
 
-		if (checkShortcut (event, "articlelist-prev")) {
+		if (checkShortcut (keyval, state, "articlelist-prev")) {
 			Logger.debug ("shortcut: articlelist prev");
 			ColumnView.get_default ().ArticleListPREV ();
 			return true;
 		}
 
-		if (checkShortcut (event, "articlelist-next")) {
+		if (checkShortcut (keyval, state, "articlelist-next")) {
 			Logger.debug ("shortcut: articlelist next");
 			ColumnView.get_default ().ArticleListNEXT ();
 			return false;
 		}
 
-		if (checkShortcut (event, "feedlist-prev")) {
+		if (checkShortcut (keyval, state, "feedlist-prev")) {
 			Logger.debug ("shortcut: feedlist prev");
 			ColumnView.get_default ().FeedListPREV ();
 			return true;
 		}
 
-		if (checkShortcut (event, "feedlist-next")) {
+		if (checkShortcut (keyval, state, "feedlist-next")) {
 			Logger.debug ("shortcut: feedlist next");
 			ColumnView.get_default ().FeedListNEXT ();
 			return true;
 		}
 
-		if (event.keyval == Gdk.Key.Left || event.keyval == Gdk.Key.Right) {
+		if (keyval == Gdk.Key.Left || keyval == Gdk.Key.Right) {
 			if (ColumnView.get_default ().isFullscreen ()) {
-				if (event.keyval == Gdk.Key.Left) {
+				if (keyval == Gdk.Key.Left) {
 					ColumnView.get_default ().ArticleListPREV ();
 				}
 				else {
@@ -483,37 +473,35 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 			}
 		}
 
-		if (checkShortcut (event, "articleview-up")) {
-			event.keyval = Gdk.Key.Up;
-			ColumnView.get_default ().ArticleViewSendEvent (event);
+		if (checkShortcut (keyval, state, "articleview-up")) {
+			ColumnView.get_default ().ArticleViewSendEvent (Gdk.Key.Up, 0, state);
 			return true;
 		}
 
-		if (checkShortcut (event, "articleview-down")) {
-			event.keyval = Gdk.Key.Down;
-			ColumnView.get_default ().ArticleViewSendEvent (event);
+		if (checkShortcut (keyval, state, "articleview-down")) {
+			ColumnView.get_default ().ArticleViewSendEvent (Gdk.Key.Down, 0, state);
 			return true;
 		}
 
-		if (checkShortcut (event, "articlelist-toggle-read")) {
+		if (checkShortcut (keyval, state, "articlelist-toggle-read")) {
 			Logger.debug ("shortcut: toggle read");
 			ColumnView.get_default ().toggleReadSelectedArticle ();
 			return true;
 		}
 
-		if (checkShortcut (event, "articlelist-toggle-marked")) {
+		if (checkShortcut (keyval, state, "articlelist-toggle-marked")) {
 			Logger.debug ("shortcut: toggle marked");
 			ColumnView.get_default ().toggleMarkedSelectedArticle ();
 			return true;
 		}
 
-		if (checkShortcut (event, "articlelist-open-url")) {
+		if (checkShortcut (keyval, state, "articlelist-open-url")) {
 			Logger.debug ("shortcut: open in browser");
 			ColumnView.get_default ().openSelectedArticle ();
 			return true;
 		}
 
-		if (checkShortcut (event, "feedlist-mark-read")) {
+		if (checkShortcut (keyval, state, "feedlist-mark-read")) {
 			Logger.debug ("shortcut: mark all as read");
 			markSelectedRead ();
 			return true;

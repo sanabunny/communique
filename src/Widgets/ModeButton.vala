@@ -120,7 +120,9 @@ namespace FeedReader {
 			w.set_tooltip_text(tooltip);
 
 			var item = new Item (index);
-			item.scroll_event.connect (on_scroll_event);
+			var scroll_ctrl = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.BOTH_AXES);
+			scroll_ctrl.scroll.connect ((dx, dy) => on_scroll_event (dx, dy));
+			item.add_controller (scroll_ctrl);
 			item.add (w);
 
 			item.button_press_event.connect (() => {
@@ -227,19 +229,14 @@ namespace FeedReader {
 			_selected = -1;
 		}
 
-		private bool on_scroll_event (Gtk.Widget widget, Gdk.EventScroll ev) {
+		private bool on_scroll_event (double dx, double dy) {
 			int offset;
 
-			switch (ev.direction) {
-				case Gdk.ScrollDirection.DOWN:
-				case Gdk.ScrollDirection.RIGHT:
+			if (dy > 0 || dx > 0) {
 				offset = 1;
-				break;
-				case Gdk.ScrollDirection.UP:
-				case Gdk.ScrollDirection.LEFT:
+			} else if (dy < 0 || dx < 0) {
 				offset = -1;
-				break;
-				default:
+			} else {
 				return false;
 			}
 

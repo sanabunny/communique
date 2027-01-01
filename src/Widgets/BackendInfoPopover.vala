@@ -120,44 +120,22 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 		var separator = new Gtk.Separator(Gtk.Orientation.HORIZONTAL);
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		box.pack_start(nameBox, false, false, 0);
-		box.pack_start(separator, false, false, 0);
-		box.pack_start(grid, true, true, 0);
+		box.append(nameBox);
+		box.append(separator);
+		grid.vexpand = true;
+		box.append(grid);
 
 
-		this.add(box);
-		this.set_relative_to(widget);
+		this.child = box;
+		this.set_parent(widget);
 		this.set_position(Gtk.PositionType.BOTTOM);
 
-		var cursor = new Gdk.Cursor.for_display(Gdk.Display.get_default(), Gdk.CursorType.HAND1);
-		eventbox.get_window().set_cursor(cursor);
+		eventbox.set_cursor_from_name("pointer");
 	}
 
-	private bool websiteClicked(Gdk.EventButton event)
+	private void websiteClicked()
 	{
-		// only accept left mouse button
-		if(event.button != 1)
-		{
-			return false;
-		}
-
-		switch(event.type)
-		{
-			case Gdk.EventType.BUTTON_RELEASE:
-			case Gdk.EventType.@2BUTTON_PRESS:
-			case Gdk.EventType.@3BUTTON_PRESS:
-			return false;
-		}
-
-		try
-		{
-			Gtk.show_uri_on_window(MainWindow.get_default(), m_info.website, Gdk.CURRENT_TIME);
-		}
-		catch(GLib.Error e)
-		{
-			Logger.debug("could not open the link in an external browser: %s".printf(e.message));
-		}
-		return true;
+		Gtk.show_uri(MainWindow.get_default(), m_info.website, Gdk.CURRENT_TIME);
 	}
 
 	private Gtk.Image getIcon(string name, string tooltip)
