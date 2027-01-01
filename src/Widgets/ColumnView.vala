@@ -3,7 +3,8 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.ColumnView : Gtk.Paned {
+public class FeedReader.ColumnView : Gtk.Box {
+	private Gtk.Paned m_main_pane;
 
 	private Gtk.Paned m_pane;
 	private ModeButton m_mode_button;
@@ -191,13 +192,18 @@ public class FeedReader.ColumnView : Gtk.Paned {
 
 
 		this.orientation = Gtk.Orientation.HORIZONTAL;
-		this.set_position (Settings.state ().get_int ("feeds-and-articles-width"));
-		this.set_start_child (m_pane);
-		this.set_resize_start_child (false);
-		this.set_shrink_start_child (false);
-		this.set_end_child (m_article_view);
-		this.set_resize_end_child (true);
-		this.set_shrink_end_child (false);
+		m_main_pane = new Gtk.Paned (Gtk.Orientation.HORIZONTAL) {
+			hexpand = true,
+			vexpand = true
+		};
+		m_main_pane.set_position (Settings.state ().get_int ("feeds-and-articles-width"));
+		m_main_pane.set_start_child (m_pane);
+		m_main_pane.set_resize_start_child (false);
+		m_main_pane.set_shrink_start_child (false);
+		m_main_pane.set_end_child (m_article_view);
+		m_main_pane.set_resize_end_child (true);
+		m_main_pane.set_shrink_end_child (false);
+		this.append (m_main_pane);
 		// this.notify["position"].connect (() => {
 		// 	m_headerbar.set_position (this.get_position ());
 		// });
@@ -241,15 +247,15 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		});
 
 		m_headerbar.map.connect (() => {
-			m_headerbar.set_paned_positions (m_pane.position, this.position);
+			m_headerbar.set_paned_positions (m_pane.position, m_main_pane.position);
 		});
 
-		this.notify["position"].connect (() => {
-			m_headerbar.set_paned_positions (m_pane.position, this.position, false);
+		m_main_pane.notify["position"].connect (() => {
+			m_headerbar.set_paned_positions (m_pane.position, m_main_pane.position, false);
 		});
 
 		m_pane.notify["position"].connect_after (() => {
-			m_headerbar.set_paned_positions (m_pane.position, this.position);
+			m_headerbar.set_paned_positions (m_pane.position, m_main_pane.position);
 		});
 	}
 
@@ -480,7 +486,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		state.setArticleListState(m_state);
 		state.setFeedListSelectedRow (m_feedList.getSelectedRow ());
 		state.setExpandedCategories (m_feedList.getExpandedCategories ());
-		state.setFeedsAndArticleWidth (this.get_position ());
+		state.setFeedsAndArticleWidth (m_main_pane.get_position ());
 		state.setFeedListWidth (m_pane.get_position ());
 		state.setFeedListScrollPos (m_feedList.vadjustment.value);
 		state.setArticleViewScrollPos (m_article_view.getScrollPos ());

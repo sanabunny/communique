@@ -13,27 +13,32 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.fullscreenButton : Gtk.Revealer {
+public class FeedReader.fullscreenButton : Gtk.Box {
 
+	private Gtk.Revealer m_revealer;
 	private Gtk.Button m_button;
 	public signal void click();
 
 	public fullscreenButton(string iconName, Gtk.Align align)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		this.valign = Gtk.Align.CENTER;
 		this.halign = align;
 		this.get_style_context().add_class("osd");
 		Utils.set_widget_margin (this, 40);
 		this.hide();
-		this.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE);
-		this.set_transition_duration(300);
 
 		m_button = new Gtk.Button.from_icon_name(iconName);
 		m_button.clicked.connect(() => {
 			click();
 		});
 		Utils.set_widget_margin (m_button, 20);
-		this.set_child(m_button);
+
+		m_revealer = new Gtk.Revealer();
+		m_revealer.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE);
+		m_revealer.set_transition_duration(300);
+		m_revealer.set_child(m_button);
+		this.append(m_revealer);
 	}
 
 	public void reveal(bool show)
@@ -44,7 +49,7 @@ public class FeedReader.fullscreenButton : Gtk.Revealer {
 			m_button.show();
 		}
 
-		this.set_reveal_child(show);
+		m_revealer.set_reveal_child(show);
 	}
 
 }

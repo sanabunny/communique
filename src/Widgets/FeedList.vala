@@ -13,8 +13,10 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader. If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.feedList : Gtk.ScrolledWindow {
+public class FeedReader.feedList : Gtk.Box {
 
+	private Gtk.ScrolledWindow m_scroll;
+	public Gtk.Adjustment vadjustment { get { return m_scroll.vadjustment; } }
 	private Gtk.ListBox m_list;
 	private string? m_selectedID = null;
 	private FeedListType m_selectedType = FeedListType.ALL_FEEDS;
@@ -31,6 +33,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 	public signal void clearSelected ();
 
 	public feedList () {
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_spinner = new Gtk.Spinner ();
 		m_list = new Gtk.ListBox ();
 		m_list.set_selection_mode (Gtk.SelectionMode.BROWSE);
@@ -40,8 +43,13 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		feedlist_box.append (m_branding);
 		feedlist_box.append (m_list);
 
-		this.set_size_request (100, 0);
-		this.set_child (feedlist_box);
+		m_scroll = new Gtk.ScrolledWindow () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_scroll.set_size_request (100, 0);
+		m_scroll.set_child (feedlist_box);
+		this.append (m_scroll);
 
 		m_list.row_activated.connect (() => {
 			FeedRow selected_feed = m_list.get_selected_row () as FeedRow;

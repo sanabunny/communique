@@ -13,8 +13,9 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader. If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.LoginPage : Gtk.Stack {
+public class FeedReader.LoginPage : Gtk.Box {
 
+	private Gtk.Stack m_stack;
 	private Gtk.Box m_layout;
 	private Gtk.ListBox m_accountList;
 	private WebLoginPage m_page;
@@ -24,6 +25,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 
 
 	public LoginPage () {
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		FeedReaderBackend.get_default ().tryLogin.connect ( () => {
 			writeLoginData ();
 		});
@@ -63,9 +65,14 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		m_layout.append (scroll);
 
 		m_page = new WebLoginPage ();
-		this.set_transition_type (Gtk.StackTransitionType.SLIDE_LEFT);
-		this.add_named (m_page, "web");
-		this.add_named (m_layout, "selectScreen");
+		m_stack = new Gtk.Stack () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_stack.set_transition_type (Gtk.StackTransitionType.SLIDE_LEFT);
+		m_stack.add_named (m_page, "web");
+		m_stack.add_named (m_layout, "selectScreen");
+		this.append (m_stack);
 		reset ();
 	}
 
@@ -99,12 +106,12 @@ public class FeedReader.LoginPage : Gtk.Stack {
 
 	public void reset ()
 	{
-		var visible = this.get_visible_child_name ();
-		this.set_visible_child_name ("selectScreen");
+		var visible = m_stack.get_visible_child_name ();
+		m_stack.set_visible_child_name ("selectScreen");
 
 		if (visible == "loginWidget"
 		&& m_activeWidget != null) {
-			this.remove (m_activeWidget);
+			m_stack.remove (m_activeWidget);
 			m_activeWidget = null;
 		} else if (visible == "loginWidget") {
 			m_page.reset ();
@@ -129,24 +136,24 @@ public class FeedReader.LoginPage : Gtk.Stack {
 				m_page.success.connect ( () => {
 					login (plug.getID ());
 				});
-				this.set_visible_child_name ("web");
+				m_stack.set_visible_child_name ("web");
 
 				window.getSimpleHeader ().back.connect ( () => {
-					this.set_visible_child_full ("selectScreen", Gtk.StackTransitionType.SLIDE_RIGHT);
+					m_stack.set_visible_child_full ("selectScreen", Gtk.StackTransitionType.SLIDE_RIGHT);
 					window.getSimpleHeader ().showBackButton (false);
 					m_page.reset ();
 				});
 			} else {
 				m_activeWidget = plug.getWidget ();
 
-				this.add_named (m_activeWidget, "loginWidget");
-				this.set_visible_child_name ("loginWidget");
+				m_stack.add_named (m_activeWidget, "loginWidget");
+				m_stack.set_visible_child_name ("loginWidget");
 
 				window.getSimpleHeader ().back.connect ( () => {
-					this.set_visible_child_full ("selectScreen", Gtk.StackTransitionType.SLIDE_RIGHT);
+					m_stack.set_visible_child_full ("selectScreen", Gtk.StackTransitionType.SLIDE_RIGHT);
 					window.getSimpleHeader ().showBackButton (false);
 					if (m_activeWidget != null) {
-						this.remove (m_activeWidget);
+						m_stack.remove (m_activeWidget);
 						m_activeWidget = null;
 					}
 				});

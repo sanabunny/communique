@@ -88,28 +88,24 @@ public class FeedReader.Shortcuts : Gtk.Window {
 
     }
 
-    private class NameLabel : Gtk.Label {
+    private class NameLabel : Gtk.Box {
         public NameLabel (string label) {
-            Object (
-                label: label
-            );
-        }
-
-        construct {
+            Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
             halign = Gtk.Align.END;
-            xalign = 1;
+            var lbl = new Gtk.Label (label) {
+                halign = Gtk.Align.END,
+                xalign = 1
+            };
+            append (lbl);
         }
     }
 
-    private class ShortcutLabel : Gtk.Label {
+    private class ShortcutLabel : Gtk.Box {
         public ShortcutLabel (string label) {
-            Object (
-                label: label
-            );
-        }
-
-        construct {
-            get_style_context ().add_class ("keycap");
+            Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+            var lbl = new Gtk.Label (label);
+            lbl.get_style_context ().add_class ("keycap");
+            append (lbl);
         }
     }
 }

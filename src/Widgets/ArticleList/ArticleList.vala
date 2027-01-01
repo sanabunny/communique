@@ -14,8 +14,9 @@
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
 
-public class FeedReader.ArticleList : Gtk.Overlay {
+public class FeedReader.ArticleList : Gtk.Box {
 
+	private Gtk.Overlay m_overlay_inner;
 	private Gtk.Stack m_stack;
 	private ArticleListEmptyLabel m_emptyList;
 	private FeedListType m_selectedFeedListType = FeedListType.FEED;
@@ -44,6 +45,7 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 	public signal void row_drag_failed ();
 
 	public ArticleList() {
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		hexpand = true;
 		m_emptyList = new ArticleListEmptyLabel();
 		m_searchTerm = Settings.state().get_string("search-term");
@@ -101,7 +103,12 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_stack.add_named(m_scroll2, "list2");
 		m_stack.add_named(syncingBox, "syncing");
 		m_stack.add_named(m_emptyList, "empty");
-		this.set_child (m_stack);
+		m_overlay_inner = new Gtk.Overlay () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_overlay_inner.set_child (m_stack);
+		this.append (m_overlay_inner);
 		this.get_style_context().add_class("article-list");
 	}
 
@@ -518,7 +525,7 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_overlay.dismissed.connect(() => {
 			m_overlay = null;
 		});
-		this.add_overlay(m_overlay);
+		m_overlay_inner.add_overlay(m_overlay);
 	}
 
 	public void dismissOverlay()

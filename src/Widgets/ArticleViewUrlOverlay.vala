@@ -13,12 +13,14 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
+public class FeedReader.ArticleViewUrlOverlay : Gtk.Box {
 
+	private Gtk.Revealer m_revealer;
 	private Gtk.Label m_label;
 
 	public ArticleViewUrlOverlay ()
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_label = new Gtk.Label (null) {
 			margin_start = 6,
 			margin_end = 6
@@ -29,13 +31,13 @@ public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
 		grid.get_style_context ().add_class ("overlay-bar");
 		grid.attach (m_label, 0, 0);
 
+		m_revealer = new Gtk.Revealer ();
+		m_revealer.set_transition_type (Gtk.RevealerTransitionType.CROSSFADE);
+		m_revealer.set_child (grid);
+
 		this.valign = Gtk.Align.END;
-		// this.halign = Gtk.Align.END;
-		this.set_transition_type (Gtk.RevealerTransitionType.CROSSFADE);
-
 		Utils.set_widget_margin (this, 6);
-
-		this.set_child (grid);
+		this.append (m_revealer);
 	}
 
 	public void setURL (string uri, Gtk.Align align) {
@@ -56,6 +58,6 @@ public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
 			m_label.show ();
 		}
 
-		this.set_reveal_child (show);
+		m_revealer.set_reveal_child (show);
 	}
 }

@@ -13,8 +13,10 @@
 //	You should have received a copy of the GNU General public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.ArticleListScroll : Gtk.ScrolledWindow {
+public class FeedReader.ArticleListScroll : Gtk.Box {
 
+	private Gtk.ScrolledWindow m_scroll;
+	public Gtk.Adjustment vadjustment { get { return m_scroll.vadjustment; } }
 	public signal void scrolledTop();
 	public signal void scrolledBottom();
 	public signal void valueChanged(ScrollDirection direction);
@@ -44,9 +46,20 @@ public class FeedReader.ArticleListScroll : Gtk.ScrolledWindow {
 
 	public ArticleListScroll()
 	{
-		vadjustment.notify["upper"].connect(trackUpper);
-		vadjustment.notify["value"].connect(trackValue);
-		this.set_size_request(250, 0);
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
+		m_scroll = new Gtk.ScrolledWindow () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_scroll.vadjustment.notify["upper"].connect(trackUpper);
+		m_scroll.vadjustment.notify["value"].connect(trackValue);
+		m_scroll.set_size_request(250, 0);
+		this.append(m_scroll);
+	}
+
+	public void set_child(Gtk.Widget? child)
+	{
+		m_scroll.set_child(child);
 	}
 
 	private void trackUpper()

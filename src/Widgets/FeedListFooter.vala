@@ -13,8 +13,9 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.FeedListFooter : Gtk.ActionBar {
+public class FeedReader.FeedListFooter : Gtk.Box {
 
+	private Gtk.ActionBar m_action_bar;
 	private Gtk.Box m_box;
 	private Gtk.Stack m_addStack;
 	private Gtk.Spinner m_addSpinner;
@@ -22,7 +23,11 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 	private RemoveButton m_removeButton;
 
 	public FeedListFooter () {
-		get_style_context  ().add_class ("flat");
+		Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+		m_action_bar = new Gtk.ActionBar () {
+			hexpand = true
+		};
+		m_action_bar.get_style_context ().add_class ("flat");
 		m_addButton = new AddButton ();
 		m_removeButton = new RemoveButton ();
 		m_addSpinner = new Gtk.Spinner ();
@@ -34,7 +39,8 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		m_box.append (m_addStack);
 		m_box.append (m_removeButton);
-		this.pack_start (m_box);
+		m_action_bar.pack_start (m_box);
+		this.append (m_action_bar);
 
 		if (!FeedReaderBackend.get_default ().supportFeedManipulation ()) {
 			m_addButton.set_sensitive (false);

@@ -13,15 +13,17 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.InfoBar : Gtk.Revealer {
+public class FeedReader.InfoBar : Gtk.Box {
 
 	// THIS IS BASICALLY A WORKAROUND FOR THIS GTK+ BUG:
 	// https://bugzilla.gnome.org/show_bug.cgi?id=710888
 
+	private Gtk.Revealer m_revealer;
 	private Gtk.Label m_Label;
 
 	public InfoBar(string text)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_Label = new Gtk.Label(text);
 
 		var bar = new Gtk.InfoBar();
@@ -32,19 +34,21 @@ public class FeedReader.InfoBar : Gtk.Revealer {
 		bar.response.connect((response_id) => {
 			if(response_id == Gtk.ResponseType.CLOSE)
 			{
-				this.set_reveal_child(false);
+				m_revealer.set_reveal_child(false);
 			}
 		});
 
-		this.set_transition_duration(200);
-		this.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
+		m_revealer = new Gtk.Revealer();
+		m_revealer.set_transition_duration(200);
+		m_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
+		m_revealer.set_child(bar);
 		this.valign = Gtk.Align.START;
-		this.set_child(bar);
+		this.append(m_revealer);
 	}
 
 	public void reveal()
 	{
-		this.set_reveal_child(true);
+		m_revealer.set_reveal_child(true);
 	}
 
 	public void setText(string text)

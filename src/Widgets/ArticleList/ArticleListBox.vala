@@ -13,8 +13,9 @@
 //	You should have received a copy of the GNU General public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.ArticleListBox : Gtk.ListBox {
+public class FeedReader.ArticleListBox : Gtk.Box {
 
+	private Gtk.ListBox m_listbox;
 	private Gee.List<Article> m_lazyQeue;
 	private uint m_idleID = 0;
 	private string m_name;
@@ -28,22 +29,60 @@ public class FeedReader.ArticleListBox : Gtk.ListBox {
 
 	public signal void balanceNextScroll(ArticleListBalance mode);
 	public signal void loadDone();
+	public signal void row_activated(Gtk.ListBoxRow row);
 	public signal void row_drag_begin ();
 	public signal void row_drag_end ();
 	public signal void row_drag_failed ();
 
 	public ArticleListBox(string name)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_name = name;
 		m_lazyQeue = new Gee.LinkedList<Article>();
 		m_articles = new Gee.HashMap<string, ArticleRow>();
 		m_visibleArticles = new Gee.HashSet<string>();
-		this.set_selection_mode(Gtk.SelectionMode.BROWSE);
-		this.row_activated.connect(rowActivated);
+		m_listbox = new Gtk.ListBox () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_listbox.set_selection_mode(Gtk.SelectionMode.BROWSE);
+		m_listbox.row_activated.connect((row) => {
+			rowActivated(row);
+			row_activated(row);
+		});
+		this.append(m_listbox);
 	}
 
 	public GLib.List<weak Gtk.Widget> get_children () {
-		return Utils.get_widget_children (this);
+		return Utils.get_widget_children (m_listbox);
+	}
+
+	public void insert (Gtk.Widget child, int position) {
+		m_listbox.insert (child, position);
+	}
+
+	public new void remove (Gtk.Widget child) {
+		m_listbox.remove (child);
+	}
+
+	public void select_row (Gtk.ListBoxRow? row) {
+		m_listbox.select_row (row);
+	}
+
+	public Gtk.ListBoxRow? get_selected_row () {
+		return m_listbox.get_selected_row ();
+	}
+
+	public Gtk.ListBoxRow? get_row_at_index (int index) {
+		return m_listbox.get_row_at_index (index);
+	}
+
+	public void unselect_all () {
+		m_listbox.unselect_all ();
+	}
+
+	public void set_sort_func (Gtk.ListBoxSortFunc? sort_func) {
+		m_listbox.set_sort_func (sort_func);
 	}
 
 	public void newList(Gee.List<Article> articles)

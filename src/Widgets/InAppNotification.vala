@@ -13,8 +13,9 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.InAppNotification : Gtk.Revealer {
+public class FeedReader.InAppNotification : Gtk.Box {
 
+	private Gtk.Revealer m_revealer;
 	private Gtk.Box m_box;
 	private Gtk.Button m_Button;
 	private uint m_timeout_id = 0;
@@ -23,18 +24,21 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 
 	public InAppNotification(string message, string buttonText, string? tooltip = null, int timeout = 5)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_Button = new Gtk.Button.with_label(buttonText);
 		setup(message, tooltip, timeout);
 	}
 
 	public InAppNotification.withIcon(string message, string icon, string? tooltip = null, int timeout = 5)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_Button = new Gtk.Button.from_icon_name(icon);
 		setup(message, tooltip, timeout);
 	}
 
 	public InAppNotification.withIcon_from_resource(string message, string icon, string? tooltip = null, int timeout = 5)
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_Button = new Gtk.Button();
 		m_Button.set_child(new Gtk.Image.from_resource(icon));
 		setup(message, tooltip, timeout);
@@ -47,9 +51,9 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 			GLib.Source.remove(m_timeout_id);
 			m_timeout_id = 0;
 		}
-		this.reveal_child = false;
+		m_revealer.reveal_child = false;
 		dismissed();
-		this.destroy();
+		this.unparent();
 	}
 
 	private void setup(string message, string? tooltip, int timeout)
@@ -66,11 +70,14 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 		m_box.append (new Gtk.Label(message));
 		m_box.append (m_Button);
 
+		m_revealer = new Gtk.Revealer();
+		m_revealer.transition_type = Gtk.RevealerTransitionType.SLIDE_DOWN;
+		m_revealer.reveal_child = true;
+		m_revealer.set_child(m_box);
+
 		this.valign = Gtk.Align.START;
 		this.halign = Gtk.Align.CENTER;
-		this.transition_type = Gtk.RevealerTransitionType.SLIDE_DOWN;
-		this.reveal_child = true;
-		this.set_child(m_box);
+		this.append(m_revealer);
 
 		if(timeout > 0)
 		{

@@ -3,7 +3,8 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.ServiceInfo : Gtk.Overlay {
+public class FeedReader.ServiceInfo : Gtk.Box {
+	private Gtk.Overlay m_overlay;
 	private Gtk.Stack m_stack;
 	private Gtk.Spinner m_spinner;
 	private Gtk.Image m_logo;
@@ -12,6 +13,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 	private Gtk.Box m_box;
 
 	public ServiceInfo () {
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_logo = new Gtk.Image.from_file ("");
 		m_label = new Gtk.Label ("") {
 			halign = Gtk.Align.CENTER,
@@ -49,7 +51,9 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 		m_stack.add_named (m_box, "info");
 		m_stack.add_named (m_spinner, "spinner");
 		m_stack.get_style_context ().add_class ("sidebar");
-		this.set_child (m_stack);
+		m_overlay = new Gtk.Overlay ();
+		m_overlay.set_child (m_stack);
+		this.append (m_overlay);
 	}
 
 	public void refresh () {

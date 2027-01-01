@@ -3,8 +3,9 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.ArticleView : Gtk.Overlay {
+public class FeedReader.ArticleView : Gtk.Box {
 
+	private Gtk.Overlay m_overlay_inner;
 	private Gtk.Overlay m_videoOverlay;
 	private ArticleViewUrlOverlay m_UrlOverlay;
 	private Gtk.Stack m_stack;
@@ -103,8 +104,14 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		m_videoOverlay = new Gtk.Overlay ();
 		m_videoOverlay.set_child (nextOverlay);
 
-		this.set_child (m_videoOverlay);
-		this.add_overlay (m_UrlOverlay);
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
+		m_overlay_inner = new Gtk.Overlay () {
+			hexpand = true,
+			vexpand = true
+		};
+		m_overlay_inner.set_child (m_videoOverlay);
+		m_overlay_inner.add_overlay (m_UrlOverlay);
+		this.append (m_overlay_inner);
 
 		Gtk.Settings.get_default ().notify["gtk-theme-name"].connect (() => {
 			setBackgroundColor ();

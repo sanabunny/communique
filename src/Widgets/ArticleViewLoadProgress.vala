@@ -13,20 +13,24 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.ArticleViewLoadProgress : Gtk.Revealer {
+public class FeedReader.ArticleViewLoadProgress : Gtk.Box {
 
+	private Gtk.Revealer m_revealer;
 	private Gtk.ProgressBar m_progress;
 	private uint m_timeout_source_id = 0;
 
 	public ArticleViewLoadProgress()
 	{
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_progress = new Gtk.ProgressBar();
 		m_progress.set_show_text(false);
-		this.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
-		this.set_transition_duration(100);
+		m_revealer = new Gtk.Revealer();
+		m_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
+		m_revealer.set_transition_duration(100);
+		m_revealer.set_child(m_progress);
 		this.valign = Gtk.Align.START;
 		this.hide();
-		this.set_child(m_progress);
+		this.append(m_revealer);
 	}
 
 	public void setPercentage(uint percentage)
@@ -52,14 +56,14 @@ public class FeedReader.ArticleViewLoadProgress : Gtk.Revealer {
 			this.visible = true;
 			m_progress.show();
 			m_timeout_source_id = Timeout.add(300, () => {
-				this.set_reveal_child(true);
+				m_revealer.set_reveal_child(true);
 				m_timeout_source_id = 0;
 				return false;
 			});
 		}
 		else
 		{
-			this.set_reveal_child(false);
+			m_revealer.set_reveal_child(false);
 		}
 	}
 

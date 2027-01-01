@@ -346,43 +346,57 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		}
 	}
 
-	private class SettingsLabel : Gtk.Label {
+	private class SettingsLabel : Gtk.Box {
 		public SettingsLabel (string text) {
-	        label = text;
-	        halign = Gtk.Align.END;
-	        margin_start = 12;
-	    }
+			Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+			var lbl = new Gtk.Label (text) {
+				halign = Gtk.Align.END,
+				margin_start = 12
+			};
+			halign = Gtk.Align.END;
+			append (lbl);
+		}
 	}
 
-	private class SettingsSwitch : Gtk.Switch {
+	private class SettingsSwitch : Gtk.Box {
+		private Gtk.Switch sw;
+		public bool active {
+			get { return sw.active; }
+			set { sw.active = value; }
+		}
 		public signal void changed ();
 
-	    public SettingsSwitch (GLib.Settings settings, string key) {
-	        halign = Gtk.Align.START;
-	        valign = Gtk.Align.CENTER;
-	        active = settings.get_boolean (key);
-
-	        notify["active"].connect (() => {
-	        	settings.set_boolean (key, this.active);
-	        	changed ();
-	        });
-	    }
+		public SettingsSwitch (GLib.Settings settings, string key) {
+			Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+			halign = Gtk.Align.START;
+			valign = Gtk.Align.CENTER;
+			sw = new Gtk.Switch () {
+				active = settings.get_boolean (key)
+			};
+			sw.notify["active"].connect (() => {
+				settings.set_boolean (key, sw.active);
+				notify_property ("active");
+				changed ();
+			});
+			append (sw);
+		}
 	}
 
-	private class SettingsSpin : Gtk.SpinButton {
+	private class SettingsSpin : Gtk.Box {
 		public signal void spin_changed ();
 
 		public SettingsSpin (GLib.Settings settings, string key, int min, int max, int step) {
+			Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
 			halign = Gtk.Align.START;
 			valign = Gtk.Align.CENTER;
-			value = settings.get_int (key);
-			set_range (min, max);
-			set_increments (step, 1);
-
-			value_changed.connect (() => {
-				settings.set_int (key, this.get_value_as_int ());
+			var spin = new Gtk.SpinButton.with_range (min, max, step) {
+				value = settings.get_int (key)
+			};
+			spin.value_changed.connect (() => {
+				settings.set_int (key, spin.get_value_as_int ());
 				spin_changed ();
 			});
+			append (spin);
 		}
 	}
 
@@ -419,20 +433,23 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		}
 	}
 
-	private class SettingsFont : Gtk.FontButton {
+	private class SettingsFont : Gtk.Box {
 		public signal void font_changed ();
 
 		public SettingsFont (GLib.Settings settings, string key) {
+			Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+			var fb = new Gtk.FontButton ();
 			var current_font = settings.get_value (key).get_maybe ();
 			if (current_font != null) {
-				font = current_font.get_string ();
+				fb.font = current_font.get_string ();
 			}
-			use_size = false;
-			font_set.connect (() => {
-				var new_font = new Variant.string (this.get_font ());
+			fb.use_size = false;
+			fb.font_set.connect (() => {
+				var new_font = new Variant.string (fb.get_font ());
 				settings.set_value (key, new Variant.maybe (VariantType.STRING, new_font));
 				font_changed ();
 			});
+			append (fb);
 		}
 	}
 

@@ -13,12 +13,14 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.SimpleHeader : Gtk.HeaderBar {
+public class FeedReader.SimpleHeader : Gtk.Box {
+	private Gtk.HeaderBar m_headerbar;
 	private Gtk.Button m_backButton;
 
 	public signal void back ();
 
 	public SimpleHeader () {
+		Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
 		m_backButton = new Gtk.Button.with_label (_("Back"));
 		m_backButton.get_style_context ().add_class (Granite.STYLE_CLASS_BACK_BUTTON);
 		m_backButton.hide ();
@@ -31,8 +33,12 @@ public class FeedReader.SimpleHeader : Gtk.HeaderBar {
 		};
 		back_grid.attach (m_backButton, 0, 0);
 
-		this.pack_start (back_grid);
-		this.show_title_buttons = true;
+		m_headerbar = new Gtk.HeaderBar () {
+			hexpand = true,
+			show_title_buttons = true
+		};
+		m_headerbar.pack_start (back_grid);
+		this.append (m_headerbar);
 		MainWindow.get_default ().set_title ("Communique");
 	}
 

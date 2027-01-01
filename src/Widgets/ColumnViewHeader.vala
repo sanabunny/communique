@@ -3,8 +3,9 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
+public class FeedReader.ColumnViewHeader : Gtk.Box {
 
+	private Gtk.HeaderBar m_headerbar_inner;
 	private UpdateButton m_refresh_button;
 	private Gtk.SearchEntry m_search;
 	private Gtk.Button m_share_button;
@@ -26,10 +27,14 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 	public signal void popOpened ();
 
 	public ColumnViewHeader () {
-	    hexpand = true;
-		title_widget = new Gtk.Grid ();
-	    // orientation = Gtk.Orientation.HORIZONTAL;
-	    show_title_buttons = true;
+		Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+		hexpand = true;
+		m_headerbar_inner = new Gtk.HeaderBar () {
+			hexpand = true,
+			title_widget = new Gtk.Grid (),
+			show_title_buttons = true
+		};
+		this.append (m_headerbar_inner);
 
 		bool updating = Settings.state ().get_boolean ("currently-updating");
 		m_refresh_button = new UpdateButton.from_icon_name ("view-refresh-symbolic", _("Update feeds"), "<Ctrl>r", true, true);
@@ -252,17 +257,17 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		};
 		search_grid.append (m_search);
 
-		this.pack_start (m_refresh_button);
-		this.pack_start (spacing_widget);
-		this.pack_start (search_grid);
-		this.pack_start (m_read_button);
-		this.pack_start (m_mark_button);
-		this.pack_start (m_tag_button);
-		this.pack_end (menubutton);
-		this.pack_end (shareStack);
-		this.pack_end (m_print_button);
-		this.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
-		this.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+		m_headerbar_inner.pack_start (m_refresh_button);
+		m_headerbar_inner.pack_start (spacing_widget);
+		m_headerbar_inner.pack_start (search_grid);
+		m_headerbar_inner.pack_start (m_read_button);
+		m_headerbar_inner.pack_start (m_mark_button);
+		m_headerbar_inner.pack_start (m_tag_button);
+		m_headerbar_inner.pack_end (menubutton);
+		m_headerbar_inner.pack_end (shareStack);
+		m_headerbar_inner.pack_end (m_print_button);
+		m_headerbar_inner.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+		m_headerbar_inner.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
 	}
 
 	public void set_paned_positions (int start_position, int end_position, bool start_changed = true) {
