@@ -24,7 +24,6 @@ shared_library(
     libxml,
     rest,
     json_glib,
-    libhandy
   ],
   link_with: [
     communique_lib

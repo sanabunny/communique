@@ -21,7 +21,6 @@ shared_library(
     libsoup,
     webkit2gtk,
     libxml,
-    libhandy
   ],
   link_with: [
     communique_lib

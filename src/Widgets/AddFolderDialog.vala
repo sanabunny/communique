@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.AddFolderDialog : Hdy.Window {
+public class FeedReader.AddFolderDialog : Gtk.Window {
     private Gtk.Entry name_entry;
 
     public AddFolderDialog () {
@@ -58,10 +58,7 @@ public class FeedReader.AddFolderDialog : Hdy.Window {
         main_grid.add (entry_grid);
         main_grid.add (action_area);
 
-        var window_handle = new Hdy.WindowHandle ();
-        window_handle.add (main_grid);
-
-        add (window_handle);
+        add (main_grid);
 
         show_all ();
     }

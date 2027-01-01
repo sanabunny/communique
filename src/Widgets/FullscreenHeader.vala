@@ -12,7 +12,7 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 	private uint m_timeout_source_id = 0;
 
 	public FullscreenHeader () {
-		var fullscreen_header = new Hdy.HeaderBar () {
+		var fullscreen_header = new Gtk.HeaderBar () {
 			show_close_button = false
 		};
 		fullscreen_header.get_style_context ().add_class ("titlebar");

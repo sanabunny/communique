@@ -13,14 +13,10 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.SimpleHeader : Hdy.HeaderBar {
+public class FeedReader.SimpleHeader : Gtk.HeaderBar {
 	private Gtk.Button m_backButton;
 
 	public signal void back ();
-
-	static construct {
-	  Hdy.init ();
-	}
 
 	public SimpleHeader () {
 		m_backButton = new Gtk.Button.with_label (_("Back"));

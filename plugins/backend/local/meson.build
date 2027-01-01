@@ -26,7 +26,6 @@ plugin_lib = shared_library(
     libcurl,
     lib_rss_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     communique_lib,
@@ -65,7 +64,6 @@ plugin_test = executable(
     libcurl,
     lib_rss_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     plugin_lib,

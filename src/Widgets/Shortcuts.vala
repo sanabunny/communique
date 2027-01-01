@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.Shortcuts : Hdy.Window {
+public class FeedReader.Shortcuts : Gtk.Window {
     public Shortcuts () {
         Object (
             resizable: false,

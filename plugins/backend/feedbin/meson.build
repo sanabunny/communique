@@ -22,7 +22,6 @@ static_lib = static_library(
     libxml,
     json_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     communique_lib
@@ -49,7 +48,6 @@ plugin_lib = shared_library(
     libxml,
     json_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     communique_lib,
@@ -93,7 +91,6 @@ plugin_test = executable(
     libxml,
     json_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     communique_lib,

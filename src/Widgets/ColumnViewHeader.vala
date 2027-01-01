@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.ColumnViewHeader : Hdy.HeaderBar {
+public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 
 	private UpdateButton m_refresh_button;
 	private Gtk.SearchEntry m_search;
@@ -24,10 +24,6 @@ public class FeedReader.ColumnViewHeader : Hdy.HeaderBar {
 	public signal void closeArticle ();
 	public signal void popClosed ();
 	public signal void popOpened ();
-
-	static construct {
-	  Hdy.init ();
-	}
 
 	public ColumnViewHeader () {
 	    hexpand = true;

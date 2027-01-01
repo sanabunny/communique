@@ -60,6 +60,7 @@ modules:
     buildsystem: meson
     config-opts:
       - '--libdir=lib'
+      - '-Dgoabackend=false'
     sources:
     - type: archive
       url: https://download.gnome.org/sources/gnome-online-accounts/3.48/gnome-online-accounts-3.48.3.tar.xz

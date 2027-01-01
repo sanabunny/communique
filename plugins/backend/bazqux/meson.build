@@ -25,7 +25,6 @@ shared_library(
     libxml,
     json_glib,
     webkit2gtk,
-    libhandy
   ],
   link_with: [
     communique_lib

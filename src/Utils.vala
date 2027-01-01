@@ -949,7 +949,7 @@ Gtk.init(ref args);
 Gst.init(ref args);
 Logger.init(true);
 
-var window = new Hdy.Window();
+var window = new Gtk.Window();
 window.set_size_request(800, 600);
 window.destroy.connect(Gtk.main_quit);
 var header = new Gtk.HeaderBar();

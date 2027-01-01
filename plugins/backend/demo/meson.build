@@ -21,7 +21,6 @@ shared_library(
     libxml,
     json_glib,
     feedreader,
-    libhandy
   ],
   install: true,
   install_dir: BACKEND_PLUGINS_DIR

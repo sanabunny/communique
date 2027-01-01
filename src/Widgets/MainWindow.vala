@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.MainWindow : Hdy.ApplicationWindow {
+public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 	private SimpleHeader m_simpleHeader;
 	private Gtk.Stack header_stack;
 	private Gtk.Overlay m_overlay;
@@ -15,7 +15,6 @@ public class FeedReader.MainWindow : Hdy.ApplicationWindow {
 	private SpringCleanPage m_SpringClean;
 	private Gtk.CssProvider m_cssProvider;
 	private uint m_stackTransitionTime = 500;
-	private Gtk.Grid main_grid;
 
 	private static MainWindow? m_window = null;
 
@@ -25,10 +24,6 @@ public class FeedReader.MainWindow : Hdy.ApplicationWindow {
 		}
 
 		return m_window;
-	}
-
-	static construct {
-		Hdy.init ();
 	}
 
 	private MainWindow () {
@@ -68,13 +63,10 @@ public class FeedReader.MainWindow : Hdy.ApplicationWindow {
 			this.maximize ();
 		}
 
-		main_grid = new Gtk.Grid ();
-		main_grid.attach (header_stack, 0, 0);
-		main_grid.attach (m_overlay, 0, 1);
-
+		this.set_titlebar (header_stack);
 		this.window_state_event.connect (onStateEvent);
 		this.key_press_event.connect (shortcuts);
-		this.add (main_grid);
+		this.add (m_overlay);
 		this.set_events (Gdk.EventMask.KEY_PRESS_MASK);
 		// this.set_titlebar (m_simpleHeader);
 		this.set_title ("Communique");
