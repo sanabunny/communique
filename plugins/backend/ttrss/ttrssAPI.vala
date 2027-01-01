@@ -26,8 +26,6 @@ public class FeedReader.ttrssAPI : GLib.Object {
 		m_utils = utils;
 		m_session = new Soup.Session();
 		m_session.user_agent = Constants.USER_AGENT;
-		m_session.tls_database = null;
-		m_session.tls_interaction = null;
 	}
 
 
