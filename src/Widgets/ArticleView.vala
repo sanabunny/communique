@@ -46,12 +46,12 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		crashLabel.get_style_context ().add_class (Granite.STYLE_CLASS_H2_LABEL);
 		var crashIcon = new Gtk.Image.from_icon_name ("face-sad");
 		var crashLabelBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 5);
-		crashLabelBox.pack_start (crashLabel);
-		crashLabelBox.pack_start (crashIcon);
+		crashLabelBox.append (crashLabel);
+		crashLabelBox.append (crashIcon);
 		var crashButton = new Gtk.Button.with_label ("view HTML-code");
 		crashButton.get_style_context ().add_class ("preview");
 		crashButton.opacity = 0.7;
-		crashButton.set_relief (Gtk.ReliefStyle.NONE);
+		crashButton.has_frame = false;
 		crashButton.set_focus_on_click (false);
 		crashButton.clicked.connect (() => {
 			var Article = DataBase.readOnly ().read_article (m_currentArticle);
@@ -60,8 +60,8 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		var crashView = new Gtk.Box (Gtk.Orientation.VERTICAL, 10);
 		crashView.set_halign (Gtk.Align.CENTER);
 		crashView.set_valign (Gtk.Align.CENTER);
-		crashView.pack_start (crashLabelBox);
-		crashView.pack_start (crashButton);
+		crashView.append (crashLabelBox);
+		crashView.append (crashButton);
 
 
 		m_UrlOverlay = new ArticleViewUrlOverlay ();
@@ -87,11 +87,11 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 
 		m_progress = new ArticleViewLoadProgress ();
 		var progressOverlay = new Gtk.Overlay ();
-		progressOverlay.add (m_stack);
+		progressOverlay.set_child (m_stack);
 		progressOverlay.add_overlay (m_progress);
 
 		var fullscreenHeaderOverlay = new Gtk.Overlay ();
-		fullscreenHeaderOverlay.add (progressOverlay);
+		fullscreenHeaderOverlay.set_child (progressOverlay);
 		fullscreenHeaderOverlay.add_overlay (m_fsHead);
 
 		m_prevButton = new fullscreenButton ("go-previous-symbolic", Gtk.Align.START);
@@ -99,7 +99,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 			ColumnView.get_default ().ArticleListPREV ();
 		});
 		var prevOverlay = new Gtk.Overlay ();
-		prevOverlay.add (fullscreenHeaderOverlay);
+		prevOverlay.set_child (fullscreenHeaderOverlay);
 		prevOverlay.add_overlay (m_prevButton);
 
 		m_nextButton = new fullscreenButton ("go-next-symbolic", Gtk.Align.END);
@@ -107,11 +107,11 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 			ColumnView.get_default ().ArticleListNEXT ();
 		});
 		var nextOverlay = new Gtk.Overlay ();
-		nextOverlay.add (prevOverlay);
+		nextOverlay.set_child (prevOverlay);
 		nextOverlay.add_overlay (m_nextButton);
 
 		m_videoOverlay = new Gtk.Overlay ();
-		m_videoOverlay.add (nextOverlay);
+		m_videoOverlay.set_child (nextOverlay);
 
 		this.add (m_videoOverlay);
 		this.add_overlay (m_UrlOverlay);
@@ -935,7 +935,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 				Logger.debug (@"ArticleView: open $url in browser");
 				try
 				{
-					Gtk.show_uri_on_window (MainWindow.get_default (), url, Gdk.CURRENT_TIME);
+					Gtk.show_uri (MainWindow.get_default (), url, Gdk.CURRENT_TIME);
 				}
 				catch (GLib.Error e)
 				{

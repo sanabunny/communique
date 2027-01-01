@@ -23,11 +23,12 @@ public class FeedReader.Setting : Gtk.Box {
 		this.spacing = 0;
 
 		m_label = new Gtk.Label (name);
-		m_label.set_alignment (0, 0.5f);
+		m_label.xalign = 0;
+		m_label.yalign = 0.5f;
 		m_label.margin_start = 15;
 		m_label.set_tooltip_text (tooltip);
 
-		this.pack_start (m_label, true, true, 0);
+		this.append (m_label);
 	}
 }
 
@@ -48,7 +49,7 @@ public class FeedReader.SettingFont : FeedReader.Setting {
 			settings.set_value (key, new Variant.maybe (VariantType.STRING, new_font));
 		});
 
-		this.pack_end (font_button, false, false, 0);
+		this.append (font_button);
 	}
 
 }
@@ -75,7 +76,7 @@ public class FeedReader.SettingDropbox : FeedReader.Setting {
 			changed ();
 		});
 
-		this.pack_end (dropbox, false, false, 0);
+		this.append (dropbox);
 	}
 }
 
@@ -93,7 +94,7 @@ public class FeedReader.SettingSwitch : FeedReader.Setting {
 			changed ();
 		});
 
-		this.pack_end (Switch, false, false, 0);
+		this.append (Switch);
 	}
 }
 
@@ -111,6 +112,6 @@ public class FeedReader.SettingSpin : FeedReader.Setting {
 			changed ();
 		});
 
-		this.pack_end (spin, false, false, 0);
+		this.append (spin);
 	}
 }

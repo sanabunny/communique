@@ -33,8 +33,8 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		var feedListBox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			hexpand = true
 		};
-		feedListBox.pack_start (m_feedList);
-		feedListBox.pack_end (m_footer, false, false);
+		feedListBox.append (m_feedList);
+		feedListBox.append (m_footer);
 
 		m_state = (ArticleListState)Settings.state ().get_enum ("show-articles");
 

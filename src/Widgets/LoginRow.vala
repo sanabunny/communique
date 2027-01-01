@@ -26,13 +26,14 @@ public class FeedReader.LoginRow : Gtk.ListBoxRow {
 		var icon = new Gtk.Image.from_icon_name(info.iconName);
 		icon.margin_start = 10;
 		var label = new Gtk.Label(info.name);
-		label.set_alignment(0.0f, 0.5f);
+		label.xalign = 0.0f;
+		label.yalign = 0.5f;
 		label.get_style_context().add_class("h3");
 
 		var infoIcon = new Gtk.Image.from_icon_name("dialog-information");
 		var infoButton = new Gtk.Button();
-		infoButton.set_image(infoIcon);
-		infoButton.set_relief(Gtk.ReliefStyle.NONE);
+		infoButton.set_child(infoIcon);
+		infoButton.has_frame = false;
 		infoButton.set_focus_on_click(false);
 		infoButton.valign = Gtk.Align.CENTER;
 		infoButton.clicked.connect(infoClicked);

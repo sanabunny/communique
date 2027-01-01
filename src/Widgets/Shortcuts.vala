@@ -8,9 +8,7 @@ public class FeedReader.Shortcuts : Gtk.Window {
         Object (
             resizable: false,
             modal: true,
-            transient_for: MainWindow.get_default (),
-            type_hint: Gdk.WindowTypeHint.DIALOG,
-            window_position: Gtk.WindowPosition.CENTER_ON_PARENT
+            transient_for: MainWindow.get_default ()
         );
     }
     

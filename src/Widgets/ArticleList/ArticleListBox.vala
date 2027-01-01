@@ -39,6 +39,10 @@ public class FeedReader.ArticleListBox : Gtk.ListBox {
 		this.row_activated.connect(rowActivated);
 	}
 
+	public GLib.List<weak Gtk.Widget> get_children () {
+		return Utils.get_widget_children (this);
+	}
+
 	public void newList(Gee.List<Article> articles)
 	{
 		stopLoading();

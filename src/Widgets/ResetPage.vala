@@ -54,7 +54,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		var overlay = new Gtk.Overlay () {
 			valign = Gtk.Align.START
 		};
-		overlay.add (image);
+		overlay.set_child (image);
 		overlay.add_overlay (badge);
 
 		var primary_label = new Gtk.Label (_("Are you sure you want to change your account?"));
@@ -82,7 +82,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		message_grid.attach (primary_label, 1, 0, 1, 1);
 		message_grid.attach (secondary_label, 1, 1, 1, 1);
 
-		get_content_area ().add (message_grid);
+		get_content_area ().append (message_grid);
 		add_button ("Cancel", Gtk.ResponseType.CANCEL);
 		// add_button (reset_button, Gtk.ResponseType.ACCEPT);
 		var reset_button = add_button (_("Change Account"), Gtk.ResponseType.ACCEPT);

@@ -36,7 +36,7 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 	public InAppNotification.withIcon_from_resource(string message, string icon, string? tooltip = null, int timeout = 5)
 	{
 		m_Button = new Gtk.Button();
-		m_Button.set_image(new Gtk.Image.from_resource(icon));
+		m_Button.set_child(new Gtk.Image.from_resource(icon));
 		setup(message, tooltip, timeout);
 	}
 
@@ -62,9 +62,9 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 		m_Button.set_tooltip_text(tooltip);
 		m_box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 10);
 		m_box.get_style_context().add_class("app-notification");
-		m_box.pack_start (close_button);
-		m_box.pack_start(new Gtk.Label(message));
-		m_box.pack_start(m_Button);
+		m_box.append (close_button);
+		m_box.append (new Gtk.Label(message));
+		m_box.append (m_Button);
 
 		this.valign = Gtk.Align.START;
 		this.halign = Gtk.Align.CENTER;

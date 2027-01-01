@@ -26,14 +26,14 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 		m_addButton = new AddButton ();
 		m_removeButton = new RemoveButton ();
 		m_addSpinner = new Gtk.Spinner ();
-		m_addSpinner.margin = 4;
+		Utils.set_widget_margin (m_addSpinner, 4);
 		m_addSpinner.start ();
 		m_addStack = new Gtk.Stack ();
 		m_addStack.add_named (m_addButton, "button");
 		m_addStack.add_named (m_addSpinner, "spinner");
 		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-		m_box.pack_start (m_addStack);
-		m_box.pack_start (m_removeButton);
+		m_box.append (m_addStack);
+		m_box.append (m_removeButton);
 		this.add (m_box);
 
 		if (!FeedReaderBackend.get_default ().supportFeedManipulation ()) {
@@ -72,7 +72,7 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 
 	public void showError (string errmsg) {
 		var label = new Gtk.Label (errmsg);
-		label.margin = 20;
+		Utils.set_widget_margin (label, 20);
 
 		var pop = new Gtk.Popover (m_addStack);
 		pop.add (label);

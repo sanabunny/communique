@@ -118,7 +118,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_closeIcon = new Gtk.Image.from_icon_name("window-close-symbolic");
 
 		m_playButton = new Gtk.Button();
-		m_playButton.set_image(m_playIcon);
+		m_playButton.set_child(m_playIcon);
 		m_playButton.clicked.connect(togglePause);
 		m_playButton.set_tooltip_text(MediaButton.PLAY);
 		m_playButton.valign = Gtk.Align.CENTER;
@@ -132,7 +132,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_playStack.set_visible_child_name("button");
 
 		m_muteButton = new Gtk.Button();
-		m_muteButton.set_image(m_noiseIcon);
+		m_muteButton.set_child(m_noiseIcon);
 		m_muteButton.set_tooltip_text(MediaButton.MUTE);
 		m_muteButton.clicked.connect(toggleMute);
 		m_muteButton.valign = Gtk.Align.CENTER;
@@ -140,7 +140,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_muteButton.set_size_request(48, 48);
 
 		m_closeButton = new Gtk.Button();
-		m_closeButton.set_image(m_closeIcon);
+		m_closeButton.set_child(m_closeIcon);
 		m_closeButton.clicked.connect(() => {
 			kill();
 		});
@@ -155,7 +155,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_scale.change_value.connect(valueChanged);
 
 		m_labelButton = new Gtk.Button.with_label("00:00");
-		m_labelButton.set_relief(Gtk.ReliefStyle.NONE);
+		m_labelButton.has_frame = false;
 		m_labelButton.get_style_context().add_class("h3");
 		m_labelButton.clicked.connect(switchDisplay);
 		m_labelButton.valign = Gtk.Align.CENTER;
@@ -163,12 +163,12 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_labelButton.set_size_request(48, 48);
 
 		var hBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 10);
-		hBox.margin = m_margin;
-		hBox.pack_start(m_playStack, false, false);
-		hBox.pack_start(m_muteButton, false, false);
-		hBox.pack_start(m_scale);
-		hBox.pack_start(m_labelButton, false, false);
-		hBox.pack_start(m_closeButton, false, false);
+		Utils.set_widget_margin (hBox, m_margin);
+		hBox.append (m_playStack);
+		hBox.append (m_muteButton);
+		hBox.append (m_scale);
+		hBox.append (m_labelButton);
+		hBox.append (m_closeButton);
 
 		m_bufferLabel = new Gtk.Label("0%");
 		m_bufferLabel.valign = Gtk.Align.CENTER;
@@ -177,17 +177,17 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_bufferLabel.no_show_all = true;
 
 		var bufferOverlay = new Gtk.Overlay();
-		bufferOverlay.add(m_videoWidget);
+		bufferOverlay.set_child(m_videoWidget);
 		bufferOverlay.add_overlay(m_bufferLabel);
 
 		this.orientation = Gtk.Orientation.VERTICAL;
 		this.get_style_context().add_class("osd");
-		this.margin = 40;
+		Utils.set_widget_margin (this, 40);
 		if(m_type == MediaType.VIDEO)
 		{
-			this.pack_start(bufferOverlay, true, true);
+			this.append (bufferOverlay);
 		}
-		this.pack_start(hBox, false, false);
+		this.append (hBox);
 		this.valign = Gtk.Align.END;
 	}
 
@@ -200,7 +200,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		switch(state)
 		{
 			case Gst.State.PLAYING:
-			m_playButton.set_image(m_playIcon);
+			m_playButton.set_child(m_playIcon);
 			m_playButton.set_tooltip_text(MediaButton.PLAY);
 			m_player.set_state(Gst.State.PAUSED);
 			break;
@@ -208,7 +208,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 			case Gst.State.PAUSED:
 			case Gst.State.READY:
 			default:
-			m_playButton.set_image(m_pauseIcon);
+			m_playButton.set_child(m_pauseIcon);
 			m_playButton.set_tooltip_text(MediaButton.PAUSE);
 			m_player.set_state(Gst.State.PLAYING);
 			break;
@@ -376,7 +376,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		int64 pos = (int64)(percent * (double)dur);
 		m_player.seek_simple(Gst.Format.TIME, Gst.SeekFlags.FLUSH | Gst.SeekFlags.KEY_UNIT,  pos);
 		//m_player.seek_simple(Gst.Format.TIME, Gst.SeekFlags.FLUSH,  pos);
-		m_playButton.set_image(m_pauseIcon);
+		m_playButton.set_child(m_pauseIcon);
 		m_player.set_state(Gst.State.PLAYING);
 	}
 
@@ -384,14 +384,14 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 	{
 		if(m_muted)
 		{
-			m_muteButton.set_image(m_noiseIcon);
+			m_muteButton.set_child(m_noiseIcon);
 			m_muteButton.set_tooltip_text(MediaButton.MUTE);
 			m_player["volume"] = 1.0;
 			m_muted = false;
 		}
 		else
 		{
-			m_muteButton.set_image(m_muteIcon);
+			m_muteButton.set_child(m_muteIcon);
 			m_muteButton.set_tooltip_text(MediaButton.UNMUTE);
 			m_player["volume"] = 0.0;
 			m_muted = true;
@@ -412,7 +412,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 
 			case Gst.MessageType.EOS:
 			m_player.set_state(Gst.State.READY);
-			m_playButton.set_image(m_playIcon);
+			m_playButton.set_child(m_playIcon);
 			break;
 
 			case Gst.MessageType.BUFFERING:

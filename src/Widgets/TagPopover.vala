@@ -52,26 +52,28 @@ public class FeedReader.TagPopover : Gtk.Popover {
 
 		var empty_label = new Gtk.Label(_("Add Tag:"));
 		empty_label.get_style_context().add_class("h4");
-		empty_label.set_alignment(0, 0.5f);
+		empty_label.xalign = 0;
+		empty_label.yalign = 0.5f;
 		m_stack.add_named(empty_label, "empty");
 
 		m_list = new Gtk.ListBox();
-		m_list.margin = 2;
+		Utils.set_widget_margin (m_list, 2);
 		m_list.set_size_request(150, 0);
 		m_list.set_selection_mode(Gtk.SelectionMode.NONE);
 		m_box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		m_box.margin = 10;
+		Utils.set_widget_margin (m_box, 10);
 
 		var tag_label = new Gtk.Label(_("Tags:"));
 		tag_label.get_style_context().add_class("h4");
-		tag_label.set_alignment(0, 0.5f);
+		tag_label.xalign = 0;
+		tag_label.yalign = 0.5f;
 		m_viewport = new Gtk.Viewport(null, null);
 		m_viewport.get_style_context().add_class("servicebox");
 		m_viewport.add(m_list);
 		m_viewport.margin_bottom = 10;
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		box.pack_start(tag_label);
-		box.pack_start(m_viewport);
+		box.append (tag_label);
+		box.append (m_viewport);
 		m_stack.add_named(box, "tags");
 
 
@@ -79,8 +81,8 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		populateList();
 
 
-		m_box.pack_start(m_stack);
-		m_box.pack_start(m_entry);
+		m_box.append (m_stack);
+		m_box.append (m_entry);
 
 		this.add(m_box);
 		this.set_relative_to(widget);
@@ -103,7 +105,7 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		{
 			var row = new TagPopoverRow(t);
 			row.remove_tag.connect(removeTag);
-			m_list.add(row);
+			m_list.append(row);
 		}
 	}
 
@@ -192,7 +194,7 @@ public class FeedReader.TagPopover : Gtk.Popover {
 
 			var row = new TagPopoverRow(selectedTag);
 			row.remove_tag.connect(removeTag);
-			m_list.add(row);
+			m_list.append(row);
 			m_stack.set_visible_child_name("tags");
 			m_entry.set_text("");
 		});
@@ -214,7 +216,7 @@ public class FeedReader.TagPopover : Gtk.Popover {
 			}
 		}
 
-		if(m_list.get_children().length() == 0)
+		if(Utils.get_widget_children (m_list).length() == 0)
 		{
 			m_stack.set_visible_child_name("empty");
 		}

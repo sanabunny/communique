@@ -76,7 +76,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		var close_icon = new Gtk.Image.from_icon_name ("window-close-symbolic");
 
 		var menubutton = new Gtk.Button();
-		menubutton.image = new Gtk.Image.from_icon_name("open-menu");
+		menubutton.child = new Gtk.Image.from_icon_name("open-menu");
 		// menubutton.set_use_popover(true);
 		// menubutton.set_menu_model(Utils.getMenu());
 		menubutton.set_tooltip_text (_("Menu"));
@@ -185,7 +185,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		});
 
 		m_close_button = new Gtk.Button ();
-		m_close_button.add (close_icon);
+		m_close_button.set_child (close_icon);
 		m_close_button.set_focus_on_click (false);
 		m_close_button.set_tooltip_text (_ ("Close article"));
 		m_close_button.sensitive = false;
@@ -195,7 +195,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		});
 
 		m_tag_button = new Gtk.Button ();
-		m_tag_button.add (tag_icon);
+		m_tag_button.set_child (tag_icon);
 		m_tag_button.set_focus_on_click (false);
 		m_tag_button.set_tooltip_text (_ ("Tag article"));
 		m_tag_button.sensitive = false;
@@ -210,7 +210,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 
 
 		m_print_button = new Gtk.Button ();
-		m_print_button.image = new Gtk.Image.from_icon_name ("printer");
+		m_print_button.child = new Gtk.Image.from_icon_name ("printer");
 		m_print_button.set_focus_on_click (false);
 		m_print_button.set_tooltip_text (_ ("Print article"));
 		m_print_button.sensitive = false;
@@ -221,8 +221,8 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 
 
 		m_share_button = new Gtk.Button ();
-		m_share_button.add (share_icon);
-		m_share_button.set_relief (Gtk.ReliefStyle.NONE);
+		m_share_button.set_child (share_icon);
+		m_share_button.has_frame = false;
 		m_share_button.set_focus_on_click (false);
 		m_share_button.set_tooltip_text (_ ("Export or Share this article"));
 		m_share_button.sensitive = false;

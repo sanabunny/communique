@@ -49,7 +49,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 		m_stack = new Gtk.Stack ();
 		m_stack.add_named (m_box, "info");
 		m_stack.add_named (m_spinner, "spinner");
-		m_stack.get_style_context ().add_class (Gtk.STYLE_CLASS_SIDEBAR);
+		m_stack.get_style_context ().add_class ("sidebar");
 		this.add (m_stack);
 	}
 

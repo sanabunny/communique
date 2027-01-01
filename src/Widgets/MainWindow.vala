@@ -38,7 +38,7 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 			hexpand = true,
 			vexpand = true
 		};
-		m_overlay.add (m_stack);
+		m_overlay.set_child (m_stack);
 
 		setupLoginPage ();
 		setupCSS ();
@@ -247,8 +247,8 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 
 		var loginBox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 
-		loginBox.pack_start (m_error_bar, false, false, 0);
-		loginBox.pack_start (m_login, true, true, 0);
+		loginBox.append (m_error_bar);
+		loginBox.append (m_login);
 
 		m_login.submit_data.connect (() => {
 			Settings.state ().set_strv ("expanded-categories", Utils.getDefaultExpandedCategories ());

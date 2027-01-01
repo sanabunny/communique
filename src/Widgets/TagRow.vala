@@ -44,14 +44,15 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		m_label.set_use_markup (true);
 		m_label.set_size_request (0, rowhight);
 		m_label.set_ellipsize (Pango.EllipsizeMode.END);
-		m_label.set_alignment (0, 0.5f);
+		m_label.xalign = 0;
+		m_label.yalign = 0.5f;
 
-		m_box.pack_start (m_circle, false, false, 8);
-		m_box.pack_start (m_label, true, true, 0);
+		m_box.append (m_circle);
+		m_box.append (m_label);
 
 		m_revealer = new Gtk.Revealer ();
 		m_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_revealer.add (m_box);
+		m_revealer.set_child (m_box);
 		m_revealer.set_reveal_child (false);
 
 		m_eventBox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
@@ -65,7 +66,7 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		});
 		m_eventBox.add_controller (click_ctrl);
 
-		this.add (m_eventBox);
+		this.set_child (m_eventBox);
 
 		if (Utils.canManipulateContent ()) {
 			var drop_target = new Gtk.DropTarget (typeof (string), Gdk.DragAction.COPY);
@@ -213,9 +214,9 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		});
 
 		var renameBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 5);
-		renameBox.margin = 5;
-		renameBox.pack_start (renameEntry, true, true, 0);
-		renameBox.pack_start (renameButton, false, false, 0);
+		Utils.set_widget_margin (renameBox, 5);
+		renameBox.append (renameEntry);
+		renameBox.append (renameButton);
 
 		popRename.set_child (renameBox);
 		this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);

@@ -26,25 +26,28 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 		var typeLabel = new Gtk.Label("Type:");
 		typeLabel.hexpand = true;
 		typeLabel.get_style_context().add_class("h3");
-		typeLabel.set_alignment(0.0f, 0.5f);
+		typeLabel.xalign = 0.0f;
+		typeLabel.yalign = 0.5f;
 
 
 		var licenseLabel = new Gtk.Label("License:");
 		licenseLabel.hexpand = true;
 		licenseLabel.get_style_context().add_class("h3");
-		licenseLabel.set_alignment(0.0f, 0.5f);
+		licenseLabel.xalign = 0.0f;
+		licenseLabel.yalign = 0.5f;
 
 
 		var priceLabel = new Gtk.Label("Price:");
 		priceLabel.hexpand = true;
 		priceLabel.get_style_context().add_class("h3");
-		priceLabel.set_alignment(0.0f, 0.5f);
+		priceLabel.xalign = 0.0f;
+		priceLabel.yalign = 0.5f;
 
 
 		var grid = new Gtk.Grid();
 		grid.set_column_spacing(20);
 		grid.set_row_spacing(5);
-		grid.margin = 10;
+		Utils.set_widget_margin (grid, 10);
 		grid.attach(typeLabel, 0, 0, 1, 1);
 		grid.attach(licenseLabel, 0, 1, 1, 1);
 		grid.attach(priceLabel, 0, 2, 1, 1);
@@ -66,8 +69,8 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 			else if(BackendFlags.SELF_HOSTED in m_info.flags)
 			{
 				var box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 5);
-				box.pack_start(getIcon("feed-cloud-symbolic", "Synced with Service"), true, false, 0);
-				box.pack_start(getIcon("feed-server-symbolic", "Self-hosted Service"), true, false, 0);
+				box.append (getIcon("feed-cloud-symbolic", "Synced with Service"));
+				box.append (getIcon("feed-server-symbolic", "Self-hosted Service"));
 				grid.attach(box, 1, 0, 1, 1);
 				space = 50;
 			}
@@ -104,7 +107,8 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 
 		var nameLabel = new Gtk.Label(m_info.name);
 		nameLabel.get_style_context().add_class("h2");
-		nameLabel.set_alignment(0.0f, 0.5f);
+		nameLabel.xalign = 0.0f;
+		nameLabel.yalign = 0.5f;
 
 		var eventbox = new Gtk.EventBox();
 		eventbox.set_events(Gdk.EventMask.BUTTON_PRESS_MASK);
@@ -112,9 +116,9 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 		eventbox.button_press_event.connect(websiteClicked);
 		eventbox.add(getIcon("feed-website-symbolic", m_info.website));
 		var nameBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, space);
-		nameBox.pack_start(nameLabel, true, false, 0);
-		nameBox.pack_end(eventbox, false, false, 0);
-		nameBox.margin = 10;
+		nameBox.append (nameLabel);
+		nameBox.append (eventbox);
+		Utils.set_widget_margin (nameBox, 10);
 		nameBox.margin_bottom = 5;
 
 		var separator = new Gtk.Separator(Gtk.Orientation.HORIZONTAL);

@@ -26,7 +26,7 @@ public class FeedReader.ColorPopover : Gtk.Popover {
 		m_grid.set_row_homogeneous (true);
 		m_grid.set_halign (Gtk.Align.CENTER);
 		m_grid.set_valign (Gtk.Align.CENTER);
-		m_grid.margin = 5;
+		Utils.set_widget_margin (m_grid, 5);
 		int columns = 4;
 		int rows = Constants.COLORS.length/4;
 		int color = 0;

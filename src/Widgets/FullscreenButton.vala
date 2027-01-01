@@ -23,7 +23,7 @@ public class FeedReader.fullscreenButton : Gtk.Revealer {
 		this.valign = Gtk.Align.CENTER;
 		this.halign = align;
 		this.get_style_context().add_class("osd");
-		this.margin = 40;
+		Utils.set_widget_margin (this, 40);
 		this.no_show_all = true;
 		this.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE);
 		this.set_transition_duration(300);
@@ -32,7 +32,7 @@ public class FeedReader.fullscreenButton : Gtk.Revealer {
 		m_button.clicked.connect(() => {
 			click();
 		});
-		m_button.margin = 20;
+		Utils.set_widget_margin (m_button, 20);
 		this.add(m_button);
 	}
 

@@ -47,7 +47,7 @@ public class FeedReader.RemovePopover : Gtk.Popover {
 		var removeButton = new Gtk.Button.with_label(_("Remove \"%s\"").printf(m_name));
 		removeButton.get_style_context().add_class("destructive-action");
 		removeButton.clicked.connect(removeX);
-		removeButton.margin = 6;
+		Utils.set_widget_margin (removeButton, 6);
 		this.add(removeButton);
 	}
 

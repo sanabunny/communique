@@ -85,7 +85,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 		m_scaleRevealer = new Gtk.Revealer();
 		m_scaleRevealer.valign = Gtk.Align.FILL;
 		m_scaleRevealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_RIGHT);
-		m_scaleRevealer.add(m_scale);
+		m_scaleRevealer.set_child(m_scale);
 
 		var surface = parent.get_surface ();
 		var monitor = (surface != null) ? Gdk.Display.get_default ().get_monitor_at_surface (surface) : null;
@@ -95,8 +95,8 @@ public class FeedReader.imagePopup : Gtk.Window {
 		double min_height = 300;
 		double min_widht = 500;
 
-		m_scroll = new Gtk.ScrolledWindow(null, null);
-		m_scroll.add(m_image);
+		m_scroll = new Gtk.ScrolledWindow ();
+		m_scroll.set_child(m_image);
 
 
 		if(img_width <= win_width)
@@ -134,7 +134,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 		});
 
 		m_zoomButton = new Gtk.ToggleButton();
-		m_zoomButton.add(new Gtk.Image.from_icon_name("zoom-in-symbolic"));
+		m_zoomButton.set_child(new Gtk.Image.from_icon_name("zoom-in-symbolic"));
 		m_zoomButton.toggled.connect(() => {
 			if(m_zoomButton.get_active())
 			{
@@ -175,7 +175,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 			urlButton.get_style_context().add_class("headerbutton");
 			urlButton.clicked.connect(() => {
 				try{
-					Gtk.show_uri_on_window(MainWindow.get_default(), url, Gdk.CURRENT_TIME);
+					Gtk.show_uri(MainWindow.get_default(), url, Gdk.CURRENT_TIME);
 				}
 				catch(GLib.Error e) {
 					Logger.debug("could not open the link in an external browser: %s".printf(e.message));
@@ -187,10 +187,10 @@ public class FeedReader.imagePopup : Gtk.Window {
 		m_revealer = new Gtk.Revealer();
 		m_revealer.valign = Gtk.Align.START;
 		m_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_revealer.add(headerEvents);
+		m_revealer.set_child(headerEvents);
 
 		m_overlay = new Gtk.Overlay();
-		m_overlay.add(m_scroll);
+		m_overlay.set_child(m_scroll);
 		m_overlay.add_overlay(m_revealer);
 
 

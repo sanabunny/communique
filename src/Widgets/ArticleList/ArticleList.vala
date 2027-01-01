@@ -47,16 +47,16 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		var syncingLabel = new Gtk.Label(_("Sync is in progress. Articles should appear any second."));
 		syncingLabel.get_style_context().add_class("h2");
 		syncingLabel.set_ellipsize (Pango.EllipsizeMode.END);
-		syncingLabel.set_line_wrap_mode(Pango.WrapMode.WORD);
-		syncingLabel.set_line_wrap(true);
+		syncingLabel.set_wrap_mode(Pango.WrapMode.WORD);
+		syncingLabel.set_wrap(true);
 		syncingLabel.set_lines(2);
 		m_syncSpinner = new Gtk.Spinner();
 		m_syncSpinner.set_size_request(32, 32);
 		var syncingBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 10);
 		syncingBox.set_margin_left(30);
 		syncingBox.set_margin_right(30);
-		syncingBox.pack_start(m_syncSpinner);
-		syncingBox.pack_start(syncingLabel);
+		syncingBox.append (m_syncSpinner);
+		syncingBox.append (syncingLabel);
 
 		m_scroll1 = new ArticleListScroll();
 		m_scroll2 = new ArticleListScroll();
@@ -86,8 +86,8 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_List2.drag_end.connect((context) => {drag_end(context);});
 		m_List1.drag_failed.connect((context, result) => {drag_failed(context, result); return false;});
 		m_List2.drag_failed.connect((context, result) => {drag_failed(context, result); return false;});
-		m_scroll1.add(m_List1);
-		m_scroll2.add(m_List2);
+		m_scroll1.set_child(m_List1);
+		m_scroll2.set_child(m_List2);
 
 		m_currentList = m_List1;
 		m_currentScroll = m_scroll1;
@@ -713,7 +713,7 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		{
 			try
 			{
-				Gtk.show_uri_on_window(MainWindow.get_default(), selectedArticle.getURL(), Gdk.CURRENT_TIME);
+				Gtk.show_uri(MainWindow.get_default(), selectedArticle.getURL(), Gdk.CURRENT_TIME);
 			}
 			catch(GLib.Error e)
 			{

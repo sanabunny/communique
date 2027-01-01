@@ -973,6 +973,21 @@ main_grid.attach (player, 0, 1);
 Gtk.main();
 }
 
+public static GLib.List<weak Gtk.Widget> get_widget_children (Gtk.Widget widget) {
+	var list = new GLib.List<weak Gtk.Widget> ();
+	for (var child = widget.get_first_child (); child != null; child = child.get_next_sibling ()) {
+		list.append (child);
+	}
+	return list;
+}
+
+public static void set_widget_margin (Gtk.Widget widget, int margin) {
+	widget.margin_top = margin;
+	widget.margin_bottom = margin;
+	widget.margin_start = margin;
+	widget.margin_end = margin;
+}
+
 public static Gtk.Image checkIcon(string name, string fallback, Gtk.IconSize size)
 {
 Gtk.Image icon = null;
@@ -994,7 +1009,7 @@ try
 {
 	string filename = "file:///tmp/Communique_crashed_html.txt";
 	FileUtils.set_contents(filename, text);
-	Gtk.show_uri_on_window(MainWindow.get_default(), filename, Gdk.CURRENT_TIME);
+	Gtk.show_uri(MainWindow.get_default(), filename, Gdk.CURRENT_TIME);
 }
 catch(GLib.Error e)
 {

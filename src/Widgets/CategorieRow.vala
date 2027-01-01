@@ -122,9 +122,9 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_unreadBox.add_controller (unread_motion);
 		activateUnreadEventbox (true);
 
-		m_box.pack_start (m_expandBox, false, false, 0);
-		m_box.pack_start (m_label, true, true, 0);
-		m_box.pack_end (m_unreadBox, false, false, 8);
+		m_box.append (m_expandBox);
+		m_box.append (m_label);
+		m_box.append (m_unreadBox);
 
 		m_eventBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		if (m_categorieID != CategoryID.MASTER.to_string ()
@@ -143,9 +143,9 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 
 		m_revealer = new Gtk.Revealer ();
 		m_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_revealer.add (m_eventBox);
+		m_revealer.set_child (m_eventBox);
 		m_revealer.set_reveal_child (false);
-		this.add (m_revealer);
+		this.set_child (m_revealer);
 
 		set_unread_count (m_unread_count);
 
@@ -418,9 +418,9 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		});
 
 		var renameBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 5);
-		renameBox.margin = 5;
-		renameBox.pack_start (renameEntry, true, true, 0);
-		renameBox.pack_start (renameButton, false, false, 0);
+		Utils.set_widget_margin (renameBox, 5);
+		renameBox.append (renameEntry);
+		renameBox.append (renameButton);
 
 		popRename.set_child (renameBox);
 		this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);

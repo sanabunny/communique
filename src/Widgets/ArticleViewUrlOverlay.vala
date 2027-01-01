@@ -26,14 +26,14 @@ public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
 		m_label.height_request = 25;
 
 		var grid = new Gtk.Grid ();
-		grid.get_style_context ().add_class (Granite.STYLE_CLASS_OVERLAY_BAR);
+		grid.get_style_context ().add_class ("overlay-bar");
 		grid.add (m_label);
 
 		this.valign = Gtk.Align.END;
 		// this.halign = Gtk.Align.END;
 		this.set_transition_type (Gtk.RevealerTransitionType.CROSSFADE);
 
-		this.margin = 6;
+		Utils.set_widget_margin (this, 6);
 
 		this.add (grid);
 	}

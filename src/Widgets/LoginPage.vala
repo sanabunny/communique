@@ -31,7 +31,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		m_layout = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 		m_layout.set_size_request (700, 410);
 		m_layout.set_halign (Gtk.Align.CENTER);
-		m_layout.margin = 20;
+		Utils.set_widget_margin (m_layout, 20);
 		m_layout.margin_bottom = 50;
 		m_layout.margin_top = 50;
 
@@ -52,15 +52,15 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		RefreshPlugins ();
 		FeedServer.get_default ().PluginsChanedEvent.connect (RefreshPlugins);
 
-		var scroll = new Gtk.ScrolledWindow (null, null);
+		var scroll = new Gtk.ScrolledWindow ();
 		scroll.set_size_request (450, 0);
 		scroll.set_halign (Gtk.Align.CENTER);
 		scroll.get_style_context ().add_class ("frame");
 		scroll.add (m_accountList);
 
-		m_layout.pack_start (welcomeText, false, true, 0);
-		m_layout.pack_start (welcomeText2, false, true, 2);
-		m_layout.pack_start (scroll, true, true, 20);
+		m_layout.append (welcomeText);
+		m_layout.append (welcomeText2);
+		m_layout.append (scroll);
 
 		m_page = new WebLoginPage ();
 		this.set_transition_type (Gtk.StackTransitionType.SLIDE_LEFT);
@@ -71,7 +71,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 
 	private void RefreshPlugins ()
 	{
-		var children = m_accountList.get_children ();
+		var children = Utils.get_widget_children (m_accountList);
 		foreach (Gtk.Widget row in children)
 		{
 			m_accountList.remove (row);
@@ -91,7 +91,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 					website = plug.getWebsite (),
 					iconName = plug.iconName ()
 				};
-				m_accountList.add (new LoginRow (pluginfo));
+				m_accountList.append (new LoginRow (pluginfo));
 			}
 		});
 

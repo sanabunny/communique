@@ -28,7 +28,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_DOWN);
 		m_revealer.set_reveal_child (false);
 		this.set_size_request (0, 100);
-		this.add (m_revealer);
+		this.set_child (m_revealer);
 
 		populate ();
 	}
@@ -47,8 +47,8 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_label = new Gtk.Label (null);
 		m_label.get_style_context ().add_class (Granite.STYLE_CLASS_H3_LABEL);
 		m_label.set_markup (m_article.getTitle ());
-		m_label.set_line_wrap_mode (Pango.WrapMode.WORD);
-		m_label.set_line_wrap (true);
+		m_label.set_wrap_mode (Pango.WrapMode.WORD);
+		m_label.set_wrap (true);
 		m_label.set_lines (2);
 		if (m_article.getUnread () == ArticleStatus.UNREAD) {
 			m_label.get_style_context ().add_class ("headline-unread");
@@ -59,7 +59,8 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		}
 
 		m_label.set_ellipsize (Pango.EllipsizeMode.END);
-		m_label.set_alignment (0.0f, 0.2f);
+		m_label.xalign = 0.0f;
+		m_label.yalign = 0.2f;
 		m_label.set_tooltip_text (m_article.getTitle ());
 
 		var icon_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
@@ -147,9 +148,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 
 		m_icon = createFavIcon ();
 
-		icon_box.pack_start (m_icon, true, true, 0);
-		icon_box.pack_end (m_marked_eventbox, false, false, 10);
-		icon_box.pack_end (m_unread_eventbox, false, false, 0);
+		icon_box.append (m_icon);
+		icon_box.append (m_marked_eventbox);
+		icon_box.append (m_unread_eventbox);
 
 		string short_preview = "";
 
@@ -167,10 +168,11 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		var body_label = new Gtk.Label (null);
 		body_label.set_markup (short_preview);
 		body_label.opacity = 0.7;
-		body_label.set_alignment (0.0f, 0.0f);
+		body_label.xalign = 0.0f;
+		body_label.yalign = 0.0f;
 		body_label.set_ellipsize (Pango.EllipsizeMode.END);
-		body_label.set_line_wrap_mode (Pango.WrapMode.WORD_CHAR);
-		body_label.set_line_wrap (true);
+		body_label.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
+		body_label.set_wrap (true);
 		body_label.set_lines (2);
 
 		var feed = DataBase.readOnly ().read_feed (m_article.getFeedID ());
@@ -185,23 +187,24 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		feedLabel.set_ellipsize (Pango.EllipsizeMode.END);
 		var dateLabel = new Gtk.Label (m_article.getDateNice ());
 		dateLabel.get_style_context ().add_class ("dim-label");
-		dateLabel.set_alignment (1.0f, 0.5f);
+		dateLabel.xalign = 1.0f;
+		dateLabel.yalign = 0.5f;
 		var date_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 10);
-		date_box.pack_start (feedLabel, true, true, 0);
-		date_box.pack_end (dateLabel, true, true, 0);
+		date_box.append (feedLabel);
+		date_box.append (dateLabel);
 
 
 		var text_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 		text_box.margin_end = 15;
 		text_box.margin_top = 8;
 		text_box.margin_bottom = 8;
-		text_box.pack_start (date_box, true, true, 0);
-		text_box.pack_start (m_label, true, true, 0);
-		text_box.pack_end (body_label, true, true, 0);
+		text_box.append (date_box);
+		text_box.append (m_label);
+		text_box.append (body_label);
 
 		var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-		box.pack_start (icon_box, false, false, 8);
-		box.pack_start (text_box, true, true, 0);
+		box.append (icon_box);
+		box.append (text_box);
 
 		m_eventBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		m_eventBox.append (box);
@@ -237,7 +240,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			this.add_controller (drag_source);
 		}
 
-		m_revealer.add (m_eventBox);
+		m_revealer.set_child (m_eventBox);
 		m_populated = true;
 		// return false;
 	}
@@ -316,7 +319,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			}
 
 			try{
-				Gtk.show_uri_on_window (MainWindow.get_default (), m_article.getURL (), Gdk.CURRENT_TIME);
+				Gtk.show_uri (MainWindow.get_default (), m_article.getURL (), Gdk.CURRENT_TIME);
 			} catch (GLib.Error e) {
 				Logger.debug ("could not open the link in an external browser: %s".printf (e.message));
 			}

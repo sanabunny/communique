@@ -55,13 +55,13 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 
 		m_login_button = new Gtk.Button.with_label(_("Login"));
 		m_login_button.hexpand = false;
-		m_login_button.margin = 10;
+		Utils.set_widget_margin (m_login_button, 10);
 		m_login_button.clicked.connect(login);
 
 		m_logout_button = new Gtk.Button ();
-		m_logout_button.image = new Gtk.Image.from_icon_name ("edit-delete-symbolic");
+		m_logout_button.child = new Gtk.Image.from_icon_name ("edit-delete-symbolic");
 		m_logout_button.hexpand = false;
-		m_logout_button.margin = 10;
+		Utils.set_widget_margin (m_logout_button, 10);
 		m_logout_button.clicked.connect(logout);
 
 		var loggedIN = new Gtk.Image.from_icon_name("feed-status-ok");
@@ -82,33 +82,36 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		icon.set_size_request(100, 0);
 
 		var label = new Gtk.Label(m_name);
-		label.set_alignment(0.5f, 0.5f);
+		label.xalign = 0.5f;
+		label.yalign = 0.5f;
 
 		var label1 = new Gtk.Label(m_name);
 		m_label = new Gtk.Label(username);
-		label1.set_alignment(0.5f, 1.0f);
-		m_label.set_alignment(0.5f, 0.2f);
+		label1.xalign = 0.5f;
+		label1.yalign = 1.0f;
+		m_label.xalign = 0.5f;
+		m_label.yalign = 0.2f;
 		m_label.opacity = 0.5;
 		m_labelBox = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		m_labelBox.pack_start(label1, true, true, 0);
-		m_labelBox.pack_start(m_label, true, true, 0);
+		m_labelBox.append (label1);
+		m_labelBox.append (m_label);
 
 		m_labelStack.add_named(label, "loggedOUT");
 		m_labelStack.add_named(m_labelBox, "logOUT");
 
-		m_box.pack_start(icon, false, false, 0);
-		m_box.pack_start(m_labelStack, true, true, 0);
-		m_box.pack_end(m_eventbox, false, false, 0);
+		m_box.append (icon);
+		m_box.append (m_labelStack);
+		m_box.append (m_eventbox);
 
 		m_seperator_box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
 		var separator = new Gtk.Separator(Gtk.Orientation.HORIZONTAL);
-		m_seperator_box.pack_start(m_box, true, true, 0);
-		m_seperator_box.pack_end(separator, false, false, 0);
+		m_seperator_box.append (m_box);
+		m_seperator_box.append (separator);
 
 
 		m_revealer = new Gtk.Revealer();
 		m_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_revealer.add(m_seperator_box);
+		m_revealer.set_child(m_seperator_box);
 		m_revealer.set_reveal_child(false);
 
 		this.add(m_revealer);

@@ -21,7 +21,7 @@ public class FeedReader.ServiceSettingsPopover : Gtk.Popover {
 	public ServiceSettingsPopover(Gtk.Widget widget)
 	{
 		var list = new Gtk.ListBox();
-		list.margin = 10;
+		Utils.set_widget_margin (list, 10);
 		list.set_selection_mode(Gtk.SelectionMode.BROWSE);
 		list.row_activated.connect((row) => {
 			newAccount(((ServiceSettingsPopoverRow)row).getType());
@@ -31,7 +31,7 @@ public class FeedReader.ServiceSettingsPopover : Gtk.Popover {
 		foreach(var account in Share.get_default().getAccountTypes())
 		{
 			var row = new ServiceSettingsPopoverRow(account.getAccountName(), account.getType(), account.getIconName());
-			list.add(row);
+			list.append(row);
 		}
 
 		this.add(list);
@@ -55,19 +55,20 @@ public class FeedReader.ServiceSettingsPopoverRow : Gtk.ListBoxRow {
 		m_type = type;
 		m_name = serviceName;
 		m_box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 3);
-		m_box.margin = 3;
+		Utils.set_widget_margin (m_box, 3);
 
 		var icon = new Gtk.Image.from_icon_name(iconName);
 
 		m_label = new Gtk.Label(serviceName);
-		m_label.set_line_wrap_mode(Pango.WrapMode.WORD);
+		m_label.set_wrap_mode(Pango.WrapMode.WORD);
 		m_label.set_ellipsize(Pango.EllipsizeMode.END);
-		m_label.set_alignment(0.5f, 0.5f);
+		m_label.xalign = 0.5f;
+		m_label.yalign = 0.5f;
 		m_label.set_justify(Gtk.Justification.LEFT);
 		m_label.set_halign(Gtk.Align.START);
 
-		m_box.pack_start(icon, false, false, 8);
-		m_box.pack_start(m_label, true, true, 0);
+		m_box.append (icon);
+		m_box.append (m_label);
 
 		this.add(m_box);
 	}

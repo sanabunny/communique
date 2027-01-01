@@ -62,7 +62,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 	        hide_on_delete ();
 	    });
 
-	    get_content_area ().add (m_stack);
+	    get_content_area ().append (m_stack);
 	}
 
 	public void showDialog (string panel)
@@ -142,7 +142,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		// service_scroll.add (m_serviceList);
 
 		var overlay = new Gtk.Overlay ();
-		overlay.add (m_serviceList);
+		overlay.set_child (m_serviceList);
 		overlay.add_overlay (m_errorBar);
 
 		// var viewport = new Gtk.Viewport (null, null);
@@ -172,7 +172,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 	public void refreshAccounts ()
 	{
 		m_serviceList.set_header_func (null);
-		var children = m_serviceList.get_children ();
+		var children = Utils.get_widget_children (m_serviceList);
 		foreach (Gtk.Widget row in children)
 		{
 			m_serviceList.remove (row);
@@ -186,7 +186,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 			if (account.isSystemAccount ())
 			{
 				ServiceSetup row = Share.get_default ().newSystemAccount (account.getID ());
-				m_serviceList.add (row);
+				m_serviceList.append (row);
 				row.reveal (false);
 			}
 			else if (Share.get_default ().needSetup (account.getID ()))
@@ -195,7 +195,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 				row.removeRow.connect ( () => {
 					removeRow (row, m_serviceList);
 				});
-				m_serviceList.add (row);
+				m_serviceList.append (row);
 				row.reveal (false);
 			}
 		}
@@ -231,7 +231,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 				row.removeRow.connect ( () => {
 					removeRow (row, m_serviceList);
 				});
-				m_serviceList.add (row);
+				m_serviceList.append (row);
 				row.reveal ();
 			});
 		});
@@ -303,8 +303,8 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		label.margin_bottom = 5;
 
 		var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
-		box.pack_start (label, true, true, 0);
-		box.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL), false, false, 0);
+		box.append (label);
+		box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
 
 		var r1 = row as ServiceSetup;
 

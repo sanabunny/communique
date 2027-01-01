@@ -34,11 +34,11 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		m_spinner = new Gtk.Spinner ();
 		m_list = new Gtk.ListBox ();
 		m_list.set_selection_mode (Gtk.SelectionMode.BROWSE);
-		m_list.get_style_context ().add_class (Gtk.STYLE_CLASS_SIDEBAR);
+		m_list.get_style_context ().add_class ("sidebar");
 		m_branding = new ServiceInfo ();
 		var feedlist_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
-		feedlist_box.pack_start (m_branding, false, false, 0);
-		feedlist_box.pack_start (m_list);
+		feedlist_box.append (m_branding);
+		feedlist_box.append (m_list);
 
 		this.set_size_request (100, 0);
 		this.add (feedlist_box);
@@ -114,7 +114,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		CategoryRow selected_categorie = m_list.get_selected_row () as CategoryRow;
 		TagRow selected_tag = m_list.get_selected_row () as TagRow;
 
-		var FeedListChildren = m_list.get_children ();
+		var FeedListChildren = Utils.get_widget_children (m_list);
 
 		if (!down) {
 			FeedListChildren.reverse ();
@@ -193,7 +193,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 	}
 
 	public void clear () {
-		var FeedChildList = m_list.get_children ();
+		var FeedChildList = Utils.get_widget_children (m_list);
 		foreach (Gtk.Widget row in FeedChildList) {
 			m_list.remove (row);
 			row.destroy ();
@@ -201,7 +201,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 	}
 
 	private bool isEmpty () {
-		var FeedChildList = m_list.get_children ();
+		var FeedChildList = Utils.get_widget_children (m_list);
 		if (FeedChildList == null) {
 			return true;
 		}
@@ -226,15 +226,15 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		var separator1 = new Gtk.Separator (Gtk.Orientation.HORIZONTAL);
 		separator1.get_style_context ().add_class ("fr-sidebar-separator");
 		separator1.margin_top = 6;
-		row_separator1.add (separator1);
+		row_separator1.set_child (separator1);
 		row_separator1.sensitive = false;
-		m_list.add (row_separator1);
+		m_list.append (row_separator1);
 
 
 		var row_all = new FeedRow (allFeed, "-1", 0);
 		row_all.margin_top = 6;
 		row_all.margin_bottom = 6;
-		m_list.add (row_all);
+		m_list.append (row_all);
 		row_all.activateUnreadEventbox ((state == ArticleListState.MARKED) ? false : true);
 		row_all.setAsRead.connect (markSelectedRead);
 		row_all.reveal (true, 0);
@@ -243,9 +243,9 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		var separator = new Gtk.Separator (Gtk.Orientation.HORIZONTAL);
 		separator.get_style_context ().add_class ("fr-sidebar-separator");
 		separator.margin_bottom = 6;
-		row_separator.add (separator);
+		row_separator.set_child (separator);
 		row_separator.sensitive = false;
-		m_list.add (row_separator);
+		m_list.append (row_separator);
 
 		//-------------------------------------------------------------------
 
@@ -261,7 +261,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		{
 			if (!Utils.onlyShowFeeds ())
 			{
-				var FeedChildList = m_list.get_children ();
+				var FeedChildList = Utils.get_widget_children (m_list);
 				int pos = 0;
 				foreach (Gtk.Widget row in FeedChildList)
 				{
@@ -326,7 +326,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		Logger.debug ("FeedList.restoreSelectedRow: " + Settings.state ().get_string ("feedlist-selected-row"));
 		string[] selectedRow = Settings.state ().get_string ("feedlist-selected-row").split (" ", 2);
 
-		var FeedChildList = m_list.get_children ();
+		var FeedChildList = Utils.get_widget_children (m_list);
 
 		if (selectedRow[0] == "feed")
 		{
@@ -461,7 +461,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 	private void createCategories (ref Gee.List<Feed> feeds, bool masterCat, ArticleListState state) {
 		var db = DataBase.readOnly ();
 		int maxCatLevel = db.getMaxCatLevel ();
-		int length = (int)m_list.get_children ().length ();
+		int length = Utils.get_widget_children ((int)m_list).length ();
 		bool supportTags = false;
 		bool supportCategories = true;
 		bool supportMultiLevelCategories = false;
@@ -506,7 +506,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 
 		foreach (var item in categories)
 		{
-			var FeedChildList = m_list.get_children ();
+			var FeedChildList = Utils.get_widget_children (m_list);
 			int pos = 0;
 			foreach (Gtk.Widget existing_row in FeedChildList)
 			{
@@ -608,7 +608,7 @@ public void refreshCounters (ArticleListState state)
 		Logger.warning (@"FeedList.refreshCounters: counts don't match - allCount: $allCount - feedCount: $feedCount");
 	}
 
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 
 	// update "All Articles"
 	foreach (Gtk.Widget row in FeedChildList)
@@ -716,7 +716,7 @@ public void refreshCounters (ArticleListState state)
 private void initCollapseCategories ()
 {
 	Logger.debug ("initCollapseCategories");
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	foreach (Gtk.Widget row in FeedChildList)
 	{
 		var tmpCatRow = row as CategoryRow;
@@ -729,7 +729,7 @@ private void initCollapseCategories ()
 
 
 private void collapseCategorieInternal (string catID, bool selectParent, bool animate = true) {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	var selected_row = m_list.get_selected_row ();
 
 	foreach (Gtk.Widget row in FeedChildList) {
@@ -772,7 +772,7 @@ private void collapseCategorieInternal (string catID, bool selectParent, bool an
 
 
 private void expandCategorieInternal (string catID) {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 
 	foreach (Gtk.Widget row in FeedChildList) {
 		var tmpFeedRow = row as FeedRow;
@@ -798,7 +798,7 @@ private void expandCategorieInternal (string catID) {
 }
 
 public void expand_collapse_category (string catID, bool expand = true) {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	foreach (Gtk.Widget row in FeedChildList) {
 		var tmpCatRow = row as CategoryRow;
 		if (tmpCatRow != null && tmpCatRow.getID () == catID) {
@@ -811,7 +811,7 @@ public void expand_collapse_category (string catID, bool expand = true) {
 
 
 private bool isCategorieExpanded (string catID) {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 
 	foreach (Gtk.Widget row in FeedChildList) {
 		var tmpCatRow = row as CategoryRow;
@@ -835,7 +835,7 @@ public string getSelectedFeed () {
 
 
 public string[] getExpandedCategories () {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	string[] e = {};
 
 	foreach (Gtk.Widget row in FeedChildList) {
@@ -942,7 +942,7 @@ public void moveUP () {
 }
 
 public void revealRow (string id, FeedListType type, bool reveal, uint time) {
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 
 	switch (type) {
 		case FeedListType.CATEGORY:
@@ -1041,7 +1041,7 @@ private void onDragBegin () {
 	MainWindow.get_default ().writeInterfaceState ();
 
 	// collapse all feeds and show all Categories
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	foreach (Gtk.Widget row in FeedChildList) {
 		var tmpCat = row as CategoryRow;
 		var tmpFeed = row as FeedRow;
@@ -1064,7 +1064,7 @@ private void showNewCategory () {
 	int pos = -1;
 
 	if (FeedReaderBackend.get_default ().supportTags ()) {
-		var FeedChildList = m_list.get_children ();
+		var FeedChildList = Utils.get_widget_children (m_list);
 		foreach (Gtk.Widget row in FeedChildList)
 		{
 			pos++;
@@ -1088,7 +1088,7 @@ private void showNewCategory () {
 
 private bool onDragEnd () {
 	Logger.debug ("FeedList: onDragEnd");
-	var FeedChildList = m_list.get_children ();
+	var FeedChildList = Utils.get_widget_children (m_list);
 	foreach (Gtk.Widget row in FeedChildList) {
 		var tmpCat = row as CategoryRow;
 		var tmpFeed = row as FeedRow;
