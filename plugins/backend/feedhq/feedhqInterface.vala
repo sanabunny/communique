@@ -61,8 +61,10 @@ public class FeedReader.FeedHQInterface : FeedServerInterface {
 		var user_label = new Gtk.Label(_("Username:"));
 		var password_label = new Gtk.Label(_("Password:"));
 
-		user_label.set_alignment(1.0f, 0.5f);
-		password_label.set_alignment(1.0f, 0.5f);
+		user_label.xalign = 1.0f;
+		user_label.yalign = 0.5f;
+		password_label.xalign = 1.0f;
+		password_label.yalign = 0.5f;
 
 		user_label.set_hexpand(true);
 		password_label.set_hexpand(true);
@@ -103,10 +105,10 @@ public class FeedReader.FeedHQInterface : FeedServerInterface {
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);
 		box.valign = Gtk.Align.CENTER;
 		box.halign = Gtk.Align.CENTER;
-		box.pack_start(loginLabel, false, false, 10);
-		box.pack_start(logo, false, false, 10);
-		box.pack_start(grid, true, true, 10);
-		box.pack_end(loginButton, false, false, 20);
+		box.append (loginLabel);
+		box.append (logo);
+		box.append (grid);
+		box.append (loginButton);
 
 		m_userEntry.set_text(m_utils.getUser());
 		m_passwordEntry.set_text(m_utils.getPasswd());

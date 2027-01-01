@@ -63,13 +63,13 @@ public class FeedReader.localInterface : FeedServerInterface {
 		var waitingLabel = new Gtk.Label(_("Adding Feeds"));
 		var waitingSpinner = new Gtk.Spinner();
 		var waitingBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 5);
-		waitingBox.pack_start(waitingSpinner, false, false, 0);
-		waitingBox.pack_start(waitingLabel, true, false, 0);
+		waitingBox.append (waitingSpinner);
+		waitingBox.append (waitingLabel);
 		var loginStack = new Gtk.Stack();
 		loginStack.add_named(doneLabel, "label");
 		loginStack.add_named(waitingBox, "waiting");
 		var loginButton = new Gtk.Button();
-		loginButton.add(loginStack);
+		loginButton.set_child(loginStack);
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
 		loginButton.get_style_context().add_class("suggested-action");
@@ -110,7 +110,7 @@ public class FeedReader.localInterface : FeedServerInterface {
 			{
 				Json.Object object = array.get_object_element(i);
 
-				m_feedlist.add(
+				m_feedlist.append(
 					new SuggestedFeedRow(
 						object.get_string_member("url"),
 						object.get_string_member("icon"),
@@ -128,20 +128,20 @@ public class FeedReader.localInterface : FeedServerInterface {
 			Logger.error(e.message);
 		}
 
-		var scroll = new Gtk.ScrolledWindow(null, null);
+		var scroll = new Gtk.ScrolledWindow ();
 		scroll.set_size_request(450, 0);
 		scroll.set_halign(Gtk.Align.CENTER);
 		scroll.get_style_context().add_class("frame");
-		scroll.add(m_feedlist);
+		scroll.set_child(m_feedlist);
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		box.margin = 50;
+		Utils.set_widget_margin (box, 50);
 		box.valign = Gtk.Align.FILL;
 		box.halign = Gtk.Align.CENTER;
-		box.pack_start(headlineLabel, false, false, 0);
-		box.pack_start(loginLabel, false, false, 2);
-		box.pack_start(scroll, true, true, 20);
-		box.pack_end(loginButton, false, false, 0);
+		box.append (headlineLabel);
+		box.append (loginLabel);
+		box.append (scroll);
+		box.append (loginButton);
 		return box;
 	}
 
@@ -149,7 +149,7 @@ public class FeedReader.localInterface : FeedServerInterface {
 	{
 		SourceFunc callback = postLoginAction.callback;
 		new GLib.Thread<void*>(null, () => {
-			var children = m_feedlist.get_children();
+			var children = Utils.get_widget_children (m_feedlist);
 			foreach(var r in children)
 			{
 				var row = r as SuggestedFeedRow;
@@ -194,8 +194,8 @@ public class FeedReader.localInterface : FeedServerInterface {
 		label.margin_bottom = 5;
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		box.pack_start(label, true, true, 0);
-		box.pack_end(new Gtk.Separator(Gtk.Orientation.HORIZONTAL), false, false, 0);
+		box.append (label);
+		box.append (new Gtk.Separator(Gtk.Orientation.HORIZONTAL));
 
 		if(before == null)
 		{

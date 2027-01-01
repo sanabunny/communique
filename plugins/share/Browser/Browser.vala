@@ -20,7 +20,7 @@ public class FeedReader.Browser : ShareAccountInterface, Peas.ExtensionBase {
 	{
 		try
 		{
-			Gtk.show_uri_on_window(MainWindow.get_default(), url, Gdk.CURRENT_TIME);
+			Gtk.show_uri(MainWindow.get_default(), url, Gdk.CURRENT_TIME);
 			return true;
 		}
 		catch(GLib.Error e)
@@ -43,7 +43,7 @@ public class FeedReader.Browser : ShareAccountInterface, Peas.ExtensionBase {
 
 	public string getIconName()
 	{
-		if(Gtk.IconTheme.get_default().lookup_icon("inter-web-browser", 0, Gtk.IconLookupFlags.FORCE_SVG) != null)
+		if(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon("inter-web-browser"))
 		{
 			return "applications-internet";
 		}

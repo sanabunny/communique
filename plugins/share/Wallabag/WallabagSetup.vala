@@ -78,11 +78,16 @@ public class FeedReader.WallabagSetup : ServiceSetup {
 		var userLabel = new Gtk.Label(_("Username:"));
 		var pwLabel = new Gtk.Label(_("Password:"));
 
-		urlLabel.set_alignment(1.0f, 0.5f);
-		idLabel.set_alignment(1.0f, 0.5f);
-		secretLabel.set_alignment(1.0f, 0.5f);
-		userLabel.set_alignment(1.0f, 0.5f);
-		pwLabel.set_alignment(1.0f, 0.5f);
+		urlLabel.xalign = 1.0f;
+		urlLabel.yalign = 0.5f;
+		idLabel.xalign = 1.0f;
+		idLabel.yalign = 0.5f;
+		secretLabel.xalign = 1.0f;
+		secretLabel.yalign = 0.5f;
+		userLabel.xalign = 1.0f;
+		userLabel.yalign = 0.5f;
+		pwLabel.xalign = 1.0f;
+		pwLabel.yalign = 0.5f;
 
 		grid.attach(urlLabel, 0, 0, 1, 1);
 		grid.attach(idLabel, 0, 1, 1, 1);
@@ -97,10 +102,10 @@ public class FeedReader.WallabagSetup : ServiceSetup {
 
 		m_login_revealer = new Gtk.Revealer();
 		m_login_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_login_revealer.add(grid);
+		m_login_revealer.set_child(grid);
 		//------------------------------------------------
 
-		m_seperator_box.pack_start(m_login_revealer, false, false, 0);
+		m_seperator_box.append (m_login_revealer);
 
 		m_api = api;
 

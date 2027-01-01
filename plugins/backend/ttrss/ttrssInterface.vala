@@ -66,9 +66,12 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		var user_label = new Gtk.Label(_("Username:"));
 		var password_label = new Gtk.Label(_("Password:"));
 
-		url_label.set_alignment(1.0f, 0.5f);
-		user_label.set_alignment(1.0f, 0.5f);
-		password_label.set_alignment(1.0f, 0.5f);
+		url_label.xalign = 1.0f;
+		url_label.yalign = 0.5f;
+		user_label.xalign = 1.0f;
+		user_label.yalign = 0.5f;
+		password_label.xalign = 1.0f;
+		password_label.yalign = 0.5f;
 
 		url_label.set_hexpand(true);
 		user_label.set_hexpand(true);
@@ -103,8 +106,10 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		var auth_user_label = new Gtk.Label(_("Username:"));
 		var auth_password_label = new Gtk.Label(_("Password:"));
 
-		auth_user_label.set_alignment(1.0f, 0.5f);
-		auth_password_label.set_alignment(1.0f, 0.5f);
+		auth_user_label.xalign = 1.0f;
+		auth_user_label.yalign = 0.5f;
+		auth_password_label.xalign = 1.0f;
+		auth_password_label.yalign = 0.5f;
 
 		auth_user_label.set_hexpand(true);
 		auth_password_label.set_hexpand(true);
@@ -118,7 +123,7 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		m_authPasswordEntry.activate.connect(() => { tryLogin(); });
 
 		var authGrid = new Gtk.Grid();
-		authGrid.margin = 10;
+		Utils.set_widget_margin (authGrid, 10);
 		authGrid.set_column_spacing(10);
 		authGrid.set_row_spacing(10);
 		authGrid.set_valign(Gtk.Align.CENTER);
@@ -131,9 +136,9 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 
 		var frame = new Gtk.Frame(_("HTTP Authorization"));
 		frame.set_halign(Gtk.Align.CENTER);
-		frame.add(authGrid);
+		frame.set_child(authGrid);
 		m_revealer = new Gtk.Revealer();
-		m_revealer.add(frame);
+		m_revealer.set_child(frame);
 		//---------------------------------------------------------------------
 
 		var logo = new Gtk.Image.from_icon_name("feed-service-ttrss");
@@ -152,11 +157,11 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);
 		box.valign = Gtk.Align.CENTER;
 		box.halign = Gtk.Align.CENTER;
-		box.pack_start(loginLabel, false, false, 10);
-		box.pack_start(logo, false, false, 10);
-		box.pack_start(grid, true, true, 10);
-		box.pack_start(m_revealer, true, true, 10);
-		box.pack_end(loginButton, false, false, 20);
+		box.append (loginLabel);
+		box.append (logo);
+		box.append (grid);
+		box.append (m_revealer);
+		box.append (loginButton);
 
 		m_urlEntry.set_text(m_utils.getUnmodifiedURL());
 		m_userEntry.set_text(m_utils.getUser());

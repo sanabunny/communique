@@ -84,9 +84,12 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		var userLabel = new Gtk.Label(_("Username:"));
 		var passwordLabel = new Gtk.Label(_("Password:"));
 
-		urlLabel.set_alignment(1.0f, 0.5f);
-		userLabel.set_alignment(1.0f, 0.5f);
-		passwordLabel.set_alignment(1.0f, 0.5f);
+		urlLabel.xalign = 1.0f;
+		urlLabel.yalign = 0.5f;
+		userLabel.xalign = 1.0f;
+		userLabel.yalign = 0.5f;
+		passwordLabel.xalign = 1.0f;
+		passwordLabel.yalign = 0.5f;
 
 		urlLabel.set_hexpand(true);
 		userLabel.set_hexpand(true);
@@ -122,8 +125,10 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		var authUserLabel = new Gtk.Label(_("Username:"));
 		var authPasswordLabel = new Gtk.Label(_("Password:"));
 
-		authUserLabel.set_alignment(1.0f, 0.5f);
-		authPasswordLabel.set_alignment(1.0f, 0.5f);
+		authUserLabel.xalign = 1.0f;
+		authUserLabel.yalign = 0.5f;
+		authPasswordLabel.xalign = 1.0f;
+		authPasswordLabel.yalign = 0.5f;
 
 		authUserLabel.set_hexpand(true);
 		authPasswordLabel.set_hexpand(true);
@@ -137,7 +142,7 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		m_AuthPasswordEntry.activate.connect(writeData);
 
 		var authGrid = new Gtk.Grid();
-		authGrid.margin = 10;
+		Utils.set_widget_margin (authGrid, 10);
 		authGrid.set_column_spacing(10);
 		authGrid.set_row_spacing(10);
 		authGrid.set_valign(Gtk.Align.CENTER);
@@ -150,9 +155,9 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 
 		var frame = new Gtk.Frame(_("HTTP Authorization"));
 		frame.set_halign(Gtk.Align.CENTER);
-		frame.add(authGrid);
+		frame.set_child(authGrid);
 		m_revealer = new Gtk.Revealer();
-		m_revealer.add(frame);
+		m_revealer.set_child(frame);
 		//---------------------------------------------------------------------
 
 		var loginLabel = new Gtk.Label(_("Log in to your Nextcloud News Instance."));
@@ -169,11 +174,11 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);
 		box.valign = Gtk.Align.CENTER;
 		box.halign = Gtk.Align.CENTER;
-		box.pack_start(loginLabel, false, false, 10);
-		box.pack_start(logo, false, false, 10);
-		box.pack_start(grid, true, true, 10);
-		box.pack_start(m_revealer, true, true, 10);
-		box.pack_end(loginButton, false, false, 20);
+		box.append (loginLabel);
+		box.append (logo);
+		box.append (grid);
+		box.append (m_revealer);
+		box.append (loginButton);
 
 
 		m_urlEntry.set_text(m_utils.getUnmodifiedURL());

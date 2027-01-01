@@ -25,23 +25,24 @@ public class FeedReader.EmailForm : ShareForm {
 		string to = "john.doe@domain.com";
 
 		var labelTo = new Gtk.Label(_("To:"));
-		labelTo.set_alignment(0.0f, 0.5f);
+		labelTo.xalign = 0.0f;
+		labelTo.yalign = 0.5f;
 		labelTo.get_style_context().add_class("h3");
 		m_entry = new Gtk.Entry();
 		m_entry.set_text(to);
 		var box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 5);
-		box.pack_start(labelTo, false, false);
-		box.pack_start(m_entry, true, true);
+		box.append (labelTo);
+		box.append (m_entry);
 
 		m_textView = new Gtk.TextView();
 		m_textView.get_style_context().add_class("h3");
 		m_textView.set_wrap_mode(Gtk.WrapMode.WORD);
 		m_textView.buffer.text = body;
-		m_textView.border_width = 2;
+		Utils.set_widget_margin(m_textView, 2);
 
-		var scrolled = new Gtk.ScrolledWindow(null, null);
+		var scrolled = new Gtk.ScrolledWindow ();
 		scrolled.get_style_context().add_class("frame");
-		scrolled.add(m_textView);
+		scrolled.set_child(m_textView);
 
 		int margin = 5;
 		m_textView.left_margin = margin;
@@ -56,7 +57,7 @@ public class FeedReader.EmailForm : ShareForm {
 
 		var backButton = new Gtk.Button.from_icon_name("go-previous-symbolic");
 		backButton.set_focus_on_click(false);
-		backButton.set_relief(Gtk.ReliefStyle.NONE);
+		backButton.has_frame = false;
 		backButton.halign = Gtk.Align.START;
 		backButton.clicked.connect(() => {
 			goBack();
@@ -64,18 +65,19 @@ public class FeedReader.EmailForm : ShareForm {
 
 		var headline = new Gtk.Label(_("Write Email"));
 		headline.get_style_context().add_class("h2");
-		headline.set_alignment(0.4f, 0.5f);
+		headline.xalign = 0.4f;
+		headline.yalign = 0.5f;
 		var box2 = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 0);
-		box2.pack_start(backButton, false, false, 0);
-		box2.pack_start(headline, true, true, 0);
+		box2.append (backButton);
+		box2.append (headline);
 
-		this.pack_start(box2, false, false, 0);
-		this.pack_start(box, false, false);
-		this.pack_start(scrolled);
-		this.pack_end(button, false, false);
+		this.append (box2);
+		this.append (box);
+		this.append (scrolled);
+		this.append (button);
 		this.orientation = Gtk.Orientation.VERTICAL;
 		this.spacing = 5;
-		this.margin = 10;
+		Utils.set_widget_margin (this, 10);
 	}
 
 	public string getTo()

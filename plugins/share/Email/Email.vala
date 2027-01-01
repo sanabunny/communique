@@ -28,7 +28,7 @@ public class FeedReader.ShareMail : ShareAccountInterface, Peas.ExtensionBase {
 
 		try
 		{
-			Gtk.show_uri_on_window(MainWindow.get_default(), mailto, Gdk.CURRENT_TIME);
+			Gtk.show_uri(MainWindow.get_default(), mailto, Gdk.CURRENT_TIME);
 			return true;
 		}
 		catch(GLib.Error e)
@@ -51,7 +51,7 @@ public class FeedReader.ShareMail : ShareAccountInterface, Peas.ExtensionBase {
 
 	public string getIconName()
 	{
-		if(Gtk.IconTheme.get_default().lookup_icon("feed-share-mail", 0, Gtk.IconLookupFlags.FORCE_SVG) != null)
+		if(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon("feed-share-mail"))
 		{
 			return "feed-share-mail";
 		}

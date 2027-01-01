@@ -61,10 +61,10 @@ public class FeedReader.InstapaperSetup : ServiceSetup {
 
 		m_login_revealer = new Gtk.Revealer();
 		m_login_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
-		m_login_revealer.add(grid);
+		m_login_revealer.set_child(grid);
 		//------------------------------------------------
 
-		m_seperator_box.pack_start(m_login_revealer, false, false, 0);
+		m_seperator_box.append (m_login_revealer);
 
 		m_api = api;
 
