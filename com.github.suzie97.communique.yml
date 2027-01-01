@@ -36,6 +36,7 @@ modules:
     buildsystem: meson
     config-opts:
       - '--libdir=lib'
+      - '-Dwidgetry=false'
     sources:
     - type: archive
       url: https://download.gnome.org/sources/libpeas/1.36/libpeas-1.36.0.tar.xz

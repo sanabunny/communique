@@ -3,14 +3,6 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-[DBus (name = "com.github.suzie97.communique.ArticleView")]
-interface FeedReaderWebExtension : Object
-{
-	public abstract void recalculate () throws Error, IOError;
-	public signal void onClick (string path, int width, int height, string url);
-	public signal void message (string message);
-}
-
 public class FeedReader.ArticleView : Gtk.Overlay {
 
 	private Gtk.Overlay m_videoOverlay;
@@ -35,8 +27,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 	private double m_momentum = 0;
 	private bool m_inDrag = false;
 	private uint m_OngoingScrollID = 0;
-	private FeedReaderWebExtension m_messenger = null;
-	private bool m_connected = false;
 	private int m_height = 0;
 	private int m_width = 0;
 	private bool m_FullscreenVideo = false;
@@ -90,7 +80,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 				m_height = allocation.height;
 				Logger.debug ("ArticleView: size changed");
 				setBackgroundColor ();
-				recalculate ();
 			}
 		});
 
@@ -134,9 +123,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		Gtk.Settings.get_default ().notify["gtk-application-prefer-dark-theme"].connect (() => {
 			setBackgroundColor ();
 		});
-
-		Bus.watch_name (BusType.SESSION, "com.github.suzie97.communique.ArticleView", GLib.BusNameWatcherFlags.NONE,
-		 (connection, name, owner) => { on_extension_appeared (connection, name, owner); }, null);
 	}
 
 	private WebKit.WebView getNewView () {
@@ -381,7 +367,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 				m_currentView.grab_focus ();
 				m_firstTime = false;
 			}
-			recalculate ();
 			break;
 			default:
 			Logger.debug ("ArticleView: load ??????");
@@ -506,45 +491,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		m_searchTerm = Utils.parseSearchTerm (searchTerm);
 	}
 
-
-	private void on_extension_appeared (GLib.DBusConnection connection, string name, string owner)
-	{
-		try
-		{
-			m_connected = true;
-			m_messenger = connection.get_proxy_sync ("com.github.suzie97.communique.ArticleView", "/com/github/szie97/communique/ArticleView", GLib.DBusProxyFlags.DO_NOT_AUTO_START, null);
-			m_messenger.onClick.connect ((path, width, height, url) => {
-				var window = MainWindow.get_default ();
-				new imagePopup (path, url, window, height, width);
-			});
-			m_messenger.message.connect ((message) => {
-				Logger.debug (@"ArticleView: webextension-message: $message");
-			});
-			recalculate ();
-		}
-		catch (GLib.IOError e)
-		{
-			Logger.error ("ArticleView.on_extension_appeared: " + e.message);
-		}
-	}
-
-	private void recalculate ()
-	{
-		try
-		{
-			if (m_connected
-				&& m_stack.get_visible_child_name () != "empty"
-				&& m_stack.get_visible_child_name () != "crash"
-			&& m_currentView != null)
-			{
-				m_messenger.recalculate ();
-			}
-		}
-		catch (Error e)
-		{
-			Logger.warning ("ArticleView: recalculate " + e.message);
-		}
-	}
 
 	private bool onClick (Gdk.EventButton event)
 	{
@@ -808,7 +754,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 	{
 		Logger.debug ("ArticleView: leave fullscreen Video");
 		m_FullscreenVideo = false;
-		m_connected = true;
 		ColumnView.get_default ().showPane ();
 		return false;
 	}
@@ -817,9 +762,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 	{
 		Logger.debug ("ArticleView: enter fullscreen Video");
 		m_FullscreenVideo = true;
-
-		// don't try to recalculate imagesizes when playing fullscreen video
-		m_connected = false;
 
 		MainWindow.get_default ().hide_header ();
 		ColumnView.get_default ().hidePane ();
