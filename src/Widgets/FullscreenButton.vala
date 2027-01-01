@@ -24,8 +24,6 @@ public class FeedReader.fullscreenButton : Gtk.Box {
 		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		this.valign = Gtk.Align.CENTER;
 		this.halign = align;
-		this.get_style_context().add_class("osd");
-		Utils.set_widget_margin (this, 40);
 		this.hide();
 
 		m_button = new Gtk.Button.from_icon_name(iconName);
@@ -35,6 +33,8 @@ public class FeedReader.fullscreenButton : Gtk.Box {
 		Utils.set_widget_margin (m_button, 20);
 
 		m_revealer = new Gtk.Revealer();
+		m_revealer.get_style_context().add_class("osd");
+		Utils.set_widget_margin (m_revealer, 40);
 		m_revealer.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE);
 		m_revealer.set_transition_duration(300);
 		m_revealer.set_child(m_button);
@@ -47,9 +47,13 @@ public class FeedReader.fullscreenButton : Gtk.Box {
 		{
 			this.visible = true;
 			m_button.show();
+			m_revealer.set_reveal_child(true);
 		}
-
-		m_revealer.set_reveal_child(show);
+		else
+		{
+			m_revealer.set_reveal_child(false);
+			this.visible = false;
+		}
 	}
 
 }

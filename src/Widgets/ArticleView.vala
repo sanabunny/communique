@@ -184,7 +184,10 @@ public class FeedReader.ArticleView : Gtk.Box {
 		return view;
 	}
 
-	public void fillContent (string articleID) {
+	public void fillContent (string? articleID) {
+		if (articleID == null || articleID == "") {
+			return;
+		}
 		Logger.debug (@"ArticleView: load article $articleID");
 
 		if (m_busy) {
@@ -200,7 +203,10 @@ public class FeedReader.ArticleView : Gtk.Box {
 			m_OngoingScrollID = 0;
 		}
 
-		Article article = DataBase.readOnly ().read_article (articleID);
+		Article? article = DataBase.readOnly ().read_article (articleID);
+		if (article == null) {
+			return;
+		}
 
 		GLib.Idle.add (() => {
 			Logger.debug ("ArticleView: WebView load html");
@@ -239,11 +245,13 @@ public class FeedReader.ArticleView : Gtk.Box {
 		string? visible = m_stack.get_visible_child_name ();
 
 		if (visible == null) {
-			Logger.error ("ArticleView: ");
-			return;
-		}
-
-		switch (visible) {
+			Logger.warning ("ArticleView: stack had no visible child, resetting to view1");
+			m_currentView = getNewView ();
+			removeFromStack ("view1");
+			m_stack.add_named (m_currentView, "view1");
+			m_stack.set_visible_child_name ("view1");
+			m_busy = false;
+		} else switch (visible) {
 			case "empty":
 			case "crash":
 			Logger.debug ("ArticleView: %s -> view1".printf (m_stack.get_visible_child_name ()));
