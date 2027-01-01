@@ -39,7 +39,6 @@ public class FeedReader.SimpleHeader : Gtk.Box {
 		};
 		m_headerbar.pack_start (back_grid);
 		this.append (m_headerbar);
-		MainWindow.get_default ().set_title ("Communique");
 	}
 
 	public void showBackButton (bool show) {

@@ -37,6 +37,7 @@ public class FeedReader.ArticleView : Gtk.Box {
 
 
 	public ArticleView () {
+		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		WebKit.WebContext.get_default ().set_cache_model (WebKit.CacheModel.DOCUMENT_BROWSER);
 
 		var emptyView = new Gtk.Label (_ ("No Article selected."));
@@ -104,7 +105,6 @@ public class FeedReader.ArticleView : Gtk.Box {
 		m_videoOverlay = new Gtk.Overlay ();
 		m_videoOverlay.set_child (nextOverlay);
 
-		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_overlay_inner = new Gtk.Overlay () {
 			hexpand = true,
 			vexpand = true

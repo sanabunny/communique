@@ -34,7 +34,7 @@ row {
 	background: rgba(0, 0, 0, 0);
 }
 .servicebox {
-	border: 1px solid alpha (#000, 0.30);
+	border: 1px solid rgba(0, 0, 0, 0.30);
 }
 .fr-sidebar-row {
 	text-shadow: none;
