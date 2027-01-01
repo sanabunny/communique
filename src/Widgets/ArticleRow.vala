@@ -9,9 +9,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 	private Gtk.Label m_label;
 	private Gtk.Image m_icon;
 	private Gtk.Revealer m_revealer;
-	private Gtk.EventBox m_eventBox;
-	private Gtk.EventBox m_unread_eventbox;
-	private Gtk.EventBox m_marked_eventbox;
+	private Gtk.Box m_eventBox;
+	private Gtk.Box m_unread_eventbox;
+	private Gtk.Box m_marked_eventbox;
 	private Gtk.Stack m_unread_stack;
 	public Gtk.Stack m_marked_stack;
 	private bool m_updated = false;
@@ -34,27 +34,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 	}
 
 	~ArticleRow () {
-		if (m_unread_eventbox != null) {
-			m_unread_eventbox.enter_notify_event.disconnect (unreadIconEnter);
-			m_unread_eventbox.leave_notify_event.disconnect (unreadIconLeave);
-			m_unread_eventbox.button_press_event.disconnect (unreadIconClicked);
-		}
-
-		if (m_marked_eventbox != null) {
-			m_marked_eventbox.enter_notify_event.disconnect (markedIconEnter);
-			m_marked_eventbox.leave_notify_event.disconnect (markedIconLeave);
-			m_marked_eventbox.button_press_event.disconnect (markedIconClicked);
-		}
-
-		if (m_eventBox != null) {
-			m_eventBox.enter_notify_event.disconnect (rowEnter);
-			m_eventBox.leave_notify_event.disconnect (rowLeave);
-			m_eventBox.button_press_event.disconnect (rowClick);
-		}
-
-		this.drag_begin.disconnect (onDragBegin);
-		this.drag_data_get.disconnect (onDragDataGet);
-		this.drag_failed.disconnect (onDragFailed);
 	}
 
 	private void populate () {
@@ -107,12 +86,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_marked_stack.add_named (unmarked_icon, "unmarked");
 		m_marked_stack.add_named (new Gtk.Label (""), "empty");
 
-		m_unread_eventbox = new Gtk.EventBox ();
-		m_unread_eventbox.set_events (Gdk.EventMask.BUTTON_PRESS_MASK);
-		m_unread_eventbox.set_events (Gdk.EventMask.ENTER_NOTIFY_MASK);
-		m_unread_eventbox.set_events (Gdk.EventMask.LEAVE_NOTIFY_MASK);
+		m_unread_eventbox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		m_unread_eventbox.set_size_request (16, 16);
-		m_unread_eventbox.add (m_unread_stack);
+		m_unread_eventbox.append (m_unread_stack);
 		if (m_article.getUnread () == ArticleStatus.UNREAD) {
 			m_unread_stack.set_visible_child_name ("unread");
 		} else if (m_article.getUnread () == ArticleStatus.READ) {
@@ -121,17 +97,28 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			Logger.warning ("ArticleRow: id %s - unread status undefined %i".printf (m_article.getArticleID (), m_article.getUnread ()));
 		}
 
-		m_unread_eventbox.enter_notify_event.connect (unreadIconEnter);
-		m_unread_eventbox.leave_notify_event.connect (unreadIconLeave);
-		m_unread_eventbox.button_press_event.connect (unreadIconClicked);
+		var unread_motion = new Gtk.EventControllerMotion ();
+		unread_motion.enter.connect ((x, y) => {
+			unreadIconEnter ();
+		});
+		unread_motion.leave.connect (() => {
+			unreadIconLeave ();
+		});
+		m_unread_eventbox.add_controller (unread_motion);
+
+		var unread_click = new Gtk.GestureClick ();
+		unread_click.set_button (1);
+		unread_click.pressed.connect ((n_press, x, y) => {
+			if (n_press == 1) {
+				unreadIconClicked ();
+			}
+		});
+		m_unread_eventbox.add_controller (unread_click);
 
 
-		m_marked_eventbox = new Gtk.EventBox ();
-		m_marked_eventbox.set_events (Gdk.EventMask.BUTTON_PRESS_MASK);
-		m_marked_eventbox.set_events (Gdk.EventMask.ENTER_NOTIFY_MASK);
-		m_marked_eventbox.set_events (Gdk.EventMask.LEAVE_NOTIFY_MASK);
+		m_marked_eventbox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		m_marked_eventbox.set_size_request (16, 16);
-		m_marked_eventbox.add (m_marked_stack);
+		m_marked_eventbox.append (m_marked_stack);
 		if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("marked");
 		} else if (m_article.getMarked () == ArticleStatus.UNMARKED) {
@@ -140,9 +127,23 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			Logger.warning ("ArticleRow: id %s - unread status undefined %i".printf (m_article.getArticleID (), m_article.getMarked ()));
 		}
 
-		m_marked_eventbox.enter_notify_event.connect (markedIconEnter);
-		m_marked_eventbox.leave_notify_event.connect (markedIconLeave);
-		m_marked_eventbox.button_press_event.connect (markedIconClicked);
+		var marked_motion = new Gtk.EventControllerMotion ();
+		marked_motion.enter.connect ((x, y) => {
+			markedIconEnter ();
+		});
+		marked_motion.leave.connect (() => {
+			markedIconLeave ();
+		});
+		m_marked_eventbox.add_controller (marked_motion);
+
+		var marked_click = new Gtk.GestureClick ();
+		marked_click.set_button (1);
+		marked_click.pressed.connect ((n_press, x, y) => {
+			if (n_press == 1) {
+				markedIconClicked ();
+			}
+		});
+		m_marked_eventbox.add_controller (marked_click);
 
 		m_icon = createFavIcon ();
 
@@ -202,58 +203,43 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		box.pack_start (icon_box, false, false, 8);
 		box.pack_start (text_box, true, true, 0);
 
-		m_eventBox = new Gtk.EventBox ();
-		m_eventBox.set_events (Gdk.EventMask.ENTER_NOTIFY_MASK);
-		m_eventBox.set_events (Gdk.EventMask.LEAVE_NOTIFY_MASK);
-		m_eventBox.set_events (Gdk.EventMask.BUTTON_PRESS_MASK);
-		m_eventBox.enter_notify_event.connect (rowEnter);
-		m_eventBox.leave_notify_event.connect (rowLeave);
-		m_eventBox.button_press_event.connect (rowClick);
-		m_eventBox.add (box);
+		m_eventBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+		m_eventBox.append (box);
+
+		var row_motion = new Gtk.EventControllerMotion ();
+		row_motion.enter.connect ((x, y) => {
+			rowEnter ();
+		});
+		row_motion.leave.connect (() => {
+			rowLeave ();
+		});
+		m_eventBox.add_controller (row_motion);
+
+		var row_click = new Gtk.GestureClick ();
+		row_click.set_button (0);
+		row_click.pressed.connect ((n_press, x, y) => {
+			rowClick (row_click.get_current_button (), n_press, x, y);
+		});
+		m_eventBox.add_controller (row_click);
 
 		// Make the this widget a DnD source.
 		if (!Settings.general ().get_boolean ("only-feeds")
 			&& FeedReaderBackend.get_default ().isOnline ()
 		&& FeedReaderBackend.get_default ().supportTags ()) {
-			const Gtk.TargetEntry[] provided_targets = {
-				{ "STRING",   0, DragTarget.TAG }
-			};
-
-			Gtk.drag_source_set (
-				this,
-				Gdk.ModifierType.BUTTON1_MASK,
-				provided_targets,
-				Gdk.DragAction.COPY
-			);
-
-			this.drag_begin.connect (onDragBegin);
-			this.drag_data_get.connect (onDragDataGet);
-			this.drag_failed.connect (onDragFailed);
+			var drag_source = new Gtk.DragSource ();
+			drag_source.set_actions (Gdk.DragAction.COPY);
+			drag_source.prepare.connect ((x, y) => {
+				Logger.debug ("ArticleRow: drag prepare");
+				var val = GLib.Value (typeof (string));
+				val.set_string ("article:" + m_article.getArticleID ());
+				return new Gdk.ContentProvider.for_value (val);
+			});
+			this.add_controller (drag_source);
 		}
 
 		m_revealer.add (m_eventBox);
 		m_populated = true;
 		// return false;
-	}
-
-	private void onDragBegin (Gtk.Widget widget, Gdk.DragContext context) {
-		Logger.debug ("ArticleRow: onDragBegin");
-		Gtk.drag_set_icon_widget (context, getFeedIconWindow (), 0, 0);
-	}
-
-	public void onDragDataGet (Gtk.Widget widget, Gdk.DragContext context, Gtk.SelectionData selection_data, uint target_type, uint time) {
-		Logger.debug ("ArticleRow: onDragDataGet");
-
-		if (target_type == DragTarget.TAG) {
-			selection_data.set_text (m_article.getArticleID (), -1);
-		} else {
-			selection_data.set_text ("ERROR!!!!!1111eleven", -1);
-		}
-	}
-
-	private bool onDragFailed (Gdk.DragContext context, Gtk.DragResult result) {
-		Logger.debug ("ArticleRow: onDragFailed " + result.to_string ());
-		return false;
 	}
 
 	private Gtk.Image createFavIcon () {
@@ -277,22 +263,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		return icon;
 	}
 
-	private Gtk.Window getFeedIconWindow () {
-		var icon = createFavIcon ();
-		var window = new Gtk.Window (Gtk.WindowType.POPUP);
-		var visual = window.get_screen ().get_rgba_visual ();
-		window.set_visual (visual);
-		window.get_style_context ().add_class ("transparentBG");
-		window.add (icon);
-		return window;
-	}
-
-
-	private bool rowEnter (Gdk.EventCrossing event) {
-		if (event.detail == Gdk.NotifyType.INFERIOR) {
-			return true;
-		}
-
+	private void rowEnter () {
 		m_hovering_row = true;
 
 		switch (m_article.getUnread ()) {
@@ -312,15 +283,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			m_marked_stack.set_visible_child_name ("unmarked");
 			break;
 		}
-
-		return true;
 	}
 
-	private bool rowLeave (Gdk.EventCrossing event) {
-		if (event.detail == Gdk.NotifyType.INFERIOR) {
-			return true;
-		}
-
+	private void rowLeave () {
 		m_hovering_row = false;
 
 		switch (m_article.getUnread ()) {
@@ -340,16 +305,14 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			m_marked_stack.set_visible_child_name ("empty");
 			break;
 		}
-
-		return true;
 	}
 
-	private bool rowClick (Gdk.EventButton event) {
-		switch (event.button) {
+	private void rowClick (uint button, int n_press, double x, double y) {
+		switch (button) {
 			//if double left clicked, open the article in an external browser:
 			case 1:
-			if (event.type != Gdk.EventType.@2BUTTON_PRESS) {
-				return false;
+			if (n_press != 2) {
+				return;
 			}
 
 			try{
@@ -361,40 +324,40 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 
 			//If right clicked, show context menu:
 			case 3:
-			this.onRightClick ();
+			this.onRightClick (x, y);
 			break;
 
-			//Otherwise return false;
 			default:
-			return false;
+			break;
 		}
-
-		return true;
 	}
 
-	private void onRightClick () {
-		var copy_url_menuitem = new Gtk.MenuItem.with_label (_ ("Copy article URL"));
-		copy_url_menuitem.activate.connect ( () => {
+	private void onRightClick (double x, double y) {
+		var actions = new GLib.SimpleActionGroup ();
+		var copy_url_action = new GLib.SimpleAction ("copy-url", null);
+		copy_url_action.activate.connect ( () => {
 			copyArticleURL (m_article.getArticleID ());
 		});
+		actions.add_action (copy_url_action);
+		this.insert_action_group ("row", actions);
 
-		var menu = new Gtk.Menu ();
-		menu.append (copy_url_menuitem);
+		var menu = new GLib.Menu ();
+		menu.append (_ ("Copy article URL"), "row.copy-url");
 
-		menu.popup_at_pointer (null);
+		var popover = new Gtk.PopoverMenu.from_model (menu);
+		popover.set_parent (this);
+		popover.has_arrow = false;
+		popover.set_pointing_to ({ (int) x, (int) y, 1, 1 });
+		popover.closed.connect (() => {
+			popover.unparent ();
+		});
+		popover.popup ();
 	}
 
 
-	private bool unreadIconClicked (Gdk.EventButton event) {
-		switch (event.type) {
-			case Gdk.EventType.BUTTON_RELEASE:
-			case Gdk.EventType.@2BUTTON_PRESS:
-			case Gdk.EventType.@3BUTTON_PRESS:
-			return false;
-		}
+	private void unreadIconClicked () {
 		toggleUnread ();
 		rowStateChanged (m_article.getUnread ());
-		return true;
 	}
 
 	public ArticleStatus toggleUnread () {
@@ -441,36 +404,27 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		}
 	}
 
-	private bool unreadIconEnter () {
+	private void unreadIconEnter () {
 		m_hovering_unread = true;
 		if (m_article.getUnread () == ArticleStatus.READ) {
 			m_unread_stack.set_visible_child_name ("unread");
 		} else if (m_article.getUnread () == ArticleStatus.UNREAD) {
 			m_unread_stack.set_visible_child_name ("read");
 		}
-		return true;
 	}
 
-	private bool unreadIconLeave () {
+	private void unreadIconLeave () {
 		m_hovering_unread = false;
 		if (m_article.getUnread () == ArticleStatus.READ) {
 			m_unread_stack.set_visible_child_name ("read");
 		} else {
 			m_unread_stack.set_visible_child_name ("unread");
 		}
-		return true;
 	}
 
-	private bool markedIconClicked (Gdk.EventButton event) {
-		switch (event.type) {
-			case Gdk.EventType.BUTTON_RELEASE:
-			case Gdk.EventType.@2BUTTON_PRESS:
-			case Gdk.EventType.@3BUTTON_PRESS:
-			return false;
-		}
+	private void markedIconClicked () {
 		toggleMarked ();
 		rowStateChanged (m_article.getMarked ());
-		return true;
 	}
 
 	public ArticleStatus toggleMarked () {
@@ -513,25 +467,23 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		}
 	}
 
-	private bool markedIconEnter () {
+	private void markedIconEnter () {
 		m_hovering_marked = true;
 		if (m_article.getMarked () == ArticleStatus.UNMARKED) {
 			m_marked_stack.set_visible_child_name ("marked");
 		} else if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("unmarked");
 		}
-		return true;
 	}
 
 
-	private bool markedIconLeave () {
+	private void markedIconLeave () {
 		m_hovering_marked = false;
 		if (m_article.getMarked () == ArticleStatus.UNMARKED) {
 			m_marked_stack.set_visible_child_name ("unmarked");
 		} else if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("marked");
 		}
-		return true;
 	}
 
 	public Article getArticle () {
@@ -582,10 +534,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			Article? article = DataBase.readOnly ().read_article (article_id);
 			if (article != null) {
 				string article_url = article.getURL ();
-				Gdk.Display display = MainWindow.get_default ().get_display ();
-				Gtk.Clipboard clipboard = Gtk.Clipboard.get_for_display (display, Gdk.SELECTION_CLIPBOARD);
-
-				clipboard.set_text (article_url, article_url.length);
+				Gdk.Display.get_default ().get_clipboard ().set_text (article_url);
 			}
 		}
 	}
