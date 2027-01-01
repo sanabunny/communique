@@ -61,7 +61,10 @@ public class FeedReader.FeedServer : GLib.Object {
 				}
 
 				var settings_backend = null; // FIXME: Why does SettingsBackend.get_default() crash on Arch Linux?
-				(extension as FeedServerInterface).init(settings_backend, secrets);
+				var server = extension as FeedServerInterface;
+				if (server != null) {
+					server.init (settings_backend, secrets);
+				}
 				PluginsChanedEvent();
 			}
 			catch(Error e)

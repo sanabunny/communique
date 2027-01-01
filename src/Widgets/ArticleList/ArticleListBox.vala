@@ -130,7 +130,10 @@ public class FeedReader.ArticleListBox : Gtk.ListBox {
 			var newRow = new ArticleRow(item);
 			newRow.rowStateChanged.connect(rowStateChanged);
 			newRow.drag_begin.connect((widget, context) => {
-				highlightRow((widget as ArticleRow).getID());
+				var row = widget as ArticleRow;
+				if (row != null) {
+					highlightRow (row.getID ());
+				}
 				drag_begin(context);
 			});
 			newRow.drag_end.connect((widget, context) => {

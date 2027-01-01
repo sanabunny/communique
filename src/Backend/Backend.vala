@@ -315,13 +315,11 @@ namespace FeedReader {
 			Logger.debug ("backend: checkOnlineAsync");
 			bool online = false;
 			SourceFunc callback = checkOnlineAsync.callback;
-			ThreadFunc<void*> run =  () => {
-				Idle.add ( (owned) callback);
+			new Thread<void*> ("checkOnlineAsync", () => {
 				online = checkOnline ();
+				Idle.add ((owned) callback);
 				return null;
-			};
-
-			new Thread<void*> ("checkOnlineAsync", run);
+			});
 			yield;
 			return online;
 		}
@@ -924,7 +922,7 @@ namespace FeedReader {
 
 			if (count > 0) {
 				Granite.Services.Application.set_badge_visible.begin (true);
-				Granite.Services.Application.set_badge (count);
+				Granite.Services.Application.set_badge.begin (count);
 			} else {
 				Granite.Services.Application.set_badge_visible.begin (false);
 			}
