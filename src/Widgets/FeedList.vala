@@ -41,7 +41,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		feedlist_box.append (m_list);
 
 		this.set_size_request (100, 0);
-		this.add (feedlist_box);
+		this.set_child (feedlist_box);
 
 		m_list.row_activated.connect (() => {
 			FeedRow selected_feed = m_list.get_selected_row () as FeedRow;
@@ -84,14 +84,15 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 		});
 
 
-		m_list.key_press_event.connect ((event) => {
-			if (event.keyval == Gdk.Key.Down) {
+		var key_ctrl = new Gtk.EventControllerKey ();
+		key_ctrl.key_pressed.connect ((keyval, keycode, state) => {
+			if (keyval == Gdk.Key.Down) {
 				move (true);
 			}
-			else if (event.keyval == Gdk.Key.Up) {
+			else if (keyval == Gdk.Key.Up) {
 				move (false);
 			}
-			else if (event.keyval == Gdk.Key.Left || event.keyval == Gdk.Key.Right) {
+			else if (keyval == Gdk.Key.Left || keyval == Gdk.Key.Right) {
 				CategoryRow selected_categorie = m_list.get_selected_row () as CategoryRow;
 				if (selected_categorie != null) {
 					selected_categorie.expand_collapse ();
@@ -100,6 +101,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 			}
 			return true;
 		});
+		m_list.add_controller (key_ctrl);
 	}
 
 	public void collapseSelectedCat () {
@@ -279,11 +281,11 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 							feedrow.moveUP.connect (moveUP);
 							feedrow.copyFeedURL.connect (copySelectedFeedURL);
 							feedrow.deselectRow.connect (deselectRow);
-							feedrow.drag_begin.connect ((context) => {
+							feedrow.row_drag_begin.connect (() => {
 								onDragBegin ();
 								showNewCategory ();
 							});
-							feedrow.drag_failed.connect (onDragEnd);
+							feedrow.row_drag_end.connect (() => { onDragEnd (); });
 							if (!Settings.general ().get_boolean ("feedlist-only-show-unread") || item.getUnread () != 0)
 							{
 								feedrow.reveal (true, 0);
@@ -303,11 +305,11 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 				feedrow.setAsRead.connect (markSelectedRead);
 				feedrow.moveUP.connect (moveUP);
 				feedrow.deselectRow.connect (deselectRow);
-				feedrow.drag_begin.connect ((context) => {
+				feedrow.row_drag_begin.connect (() => {
 					onDragBegin ();
 					showNewCategory ();
 				});
-				feedrow.drag_failed.connect (onDragEnd);
+				feedrow.row_drag_end.connect (() => { onDragEnd (); });
 				if (!Settings.general ().get_boolean ("feedlist-only-show-unread") || item.getUnread () != 0)
 				{
 					feedrow.reveal (true, 0);
@@ -461,7 +463,7 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 	private void createCategories (ref Gee.List<Feed> feeds, bool masterCat, ArticleListState state) {
 		var db = DataBase.readOnly ();
 		int maxCatLevel = db.getMaxCatLevel ();
-		int length = Utils.get_widget_children ((int)m_list).length ();
+		int length = (int)Utils.get_widget_children (m_list).length ();
 		bool supportTags = false;
 		bool supportCategories = true;
 		bool supportMultiLevelCategories = false;
@@ -536,7 +538,6 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 						level,
 						getCatState (item.getCatID ())
 					);
-					expand = false;
 					CategoryRow.collapse.connect ((collapse, catID, selectParent) => {
 						if (collapse)
 						{
@@ -551,14 +552,14 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 					CategoryRow.setAsRead.connect (markSelectedRead);
 					CategoryRow.moveUP.connect (moveUP);
 					CategoryRow.deselectRow.connect (deselectRow);
-					CategoryRow.drag_begin.connect ((context) => {
+					CategoryRow.row_drag_begin.connect (() => {
 						onDragBegin ();
 						if (supportMultiLevelCategories)
 						{
 							showNewCategory ();
 						}
 					});
-					CategoryRow.drag_failed.connect (onDragEnd);
+					CategoryRow.row_drag_end.connect (() => { onDragEnd (); });
 					if (!Settings.general ().get_boolean ("feedlist-only-show-unread") || item.getUnreadCount () != 0)
 					{
 						CategoryRow.reveal (true, 0);
@@ -1080,7 +1081,7 @@ private void showNewCategory () {
 	}
 
 	var newRow = new CategoryRow (_("New Category"), CategoryID.NEW.to_string (), 99, 0, CategoryID.MASTER.to_string (), level, false);
-	newRow.drag_failed.connect (onDragEnd);
+	newRow.row_drag_end.connect (() => { onDragEnd (); });
 	m_list.insert (newRow, pos);
 	newRow.opacity = 0.5;
 	newRow.reveal (true);

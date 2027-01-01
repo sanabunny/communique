@@ -39,6 +39,9 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 	private ulong m_handlerID3 = 0;
 
 	public signal void row_activated(ArticleRow? row);
+	public signal void row_drag_begin ();
+	public signal void row_drag_end ();
+	public signal void row_drag_failed ();
 
 	public ArticleList() {
 		hexpand = true;
@@ -53,8 +56,8 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_syncSpinner = new Gtk.Spinner();
 		m_syncSpinner.set_size_request(32, 32);
 		var syncingBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 10);
-		syncingBox.set_margin_left(30);
-		syncingBox.set_margin_right(30);
+		syncingBox.margin_start = 30;
+		syncingBox.margin_end = 30;
 		syncingBox.append (m_syncSpinner);
 		syncingBox.append (syncingLabel);
 
@@ -80,12 +83,12 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		var key_ctrl2 = new Gtk.EventControllerKey();
 		key_ctrl2.key_pressed.connect(keyPressed);
 		m_List2.add_controller(key_ctrl2);
-		m_List1.drag_begin.connect((context) => {drag_begin(context);});
-		m_List2.drag_begin.connect((context) => {drag_begin(context);});
-		m_List1.drag_end.connect((context) => {drag_end(context);});
-		m_List2.drag_end.connect((context) => {drag_end(context);});
-		m_List1.drag_failed.connect((context, result) => {drag_failed(context, result); return false;});
-		m_List2.drag_failed.connect((context, result) => {drag_failed(context, result); return false;});
+		m_List1.row_drag_begin.connect (() => { row_drag_begin (); });
+		m_List2.row_drag_begin.connect (() => { row_drag_begin (); });
+		m_List1.row_drag_end.connect (() => { row_drag_end (); });
+		m_List2.row_drag_end.connect (() => { row_drag_end (); });
+		m_List1.row_drag_failed.connect (() => { row_drag_failed (); });
+		m_List2.row_drag_failed.connect (() => { row_drag_failed (); });
 		m_scroll1.set_child(m_List1);
 		m_scroll2.set_child(m_List2);
 
@@ -98,24 +101,8 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 		m_stack.add_named(m_scroll2, "list2");
 		m_stack.add_named(syncingBox, "syncing");
 		m_stack.add_named(m_emptyList, "empty");
-		this.add(m_stack);
+		this.set_child (m_stack);
 		this.get_style_context().add_class("article-list");
-		this.size_allocate.connect((allocation) => {
-			if(allocation.height != m_height)
-			{
-				if(allocation.height > m_height
-					&& m_stack.get_visible_child_name() != "empty"
-				&& m_stack.get_visible_child_name() != "syncing")
-				{
-					Logger.debug("ArticleList: size changed");
-					if(m_currentList.needLoadMore(allocation.height))
-					{
-						loadMore();
-					}
-				}
-				m_height = allocation.height;
-			}
-		});
 	}
 
 	public void newList(Gtk.StackTransitionType transition = Gtk.StackTransitionType.CROSSFADE)
@@ -661,13 +648,10 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 
 	public Gdk.RGBA getBackgroundColor()
 	{
-		// code according to: https://blogs.gnome.org/mclasen/2015/11/20/a-gtk-update/
-		var context = m_currentList.get_style_context();
-		context.save();
-		context.set_state(Gtk.StateFlags.NORMAL);
-		var color = context.get_background_color(context.get_state());
-		context.restore();
-		return color;
+		if (Gtk.Settings.get_default ().gtk_application_prefer_dark_theme) {
+			return Gdk.RGBA () { red = 0.2f, green = 0.2f, blue = 0.2f, alpha = 1.0f };
+		}
+		return Gdk.RGBA () { red = 1.0f, green = 1.0f, blue = 1.0f, alpha = 1.0f };
 	}
 
 	public void setSelectedFeed(string feedID)

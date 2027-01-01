@@ -41,34 +41,33 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		m_pane = new Gtk.Paned (Gtk.Orientation.HORIZONTAL);
 		m_pane.set_size_request (0, 300);
 		m_pane.set_position (Settings.state ().get_int ("feed-row-width"));
-		m_pane.pack1 (feedListBox, false, false);
+		m_pane.set_start_child (feedListBox);
+		m_pane.set_resize_start_child (false);
+		m_pane.set_shrink_start_child (false);
 
 		var all_icon = new Gtk.Image.from_icon_name ("view-list-symbolic");
 		all_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
 
-		var all_grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		var all_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			halign = Gtk.Align.CENTER
 		};
-		all_grid.add (all_icon);
-		all_grid.add (new Gtk.Label ("All"));
+		all_grid.append (all_icon);
+		all_grid.append (new Gtk.Label ("All"));
 
 		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic");
 		unread_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
 
-		var unread_grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		var unread_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			halign = Gtk.Align.CENTER
 		};
-		unread_grid.add (unread_icon);
-		unread_grid.add (new Gtk.Label ("Unread"));
+		unread_grid.append (unread_icon);
+		unread_grid.append (new Gtk.Label ("Unread"));
 
-		var starred_grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		var starred_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			halign = Gtk.Align.CENTER
 		};
-		starred_grid.add (new Gtk.Image.from_icon_name ("starred-symbolic"));
-		starred_grid.add (new Gtk.Label ("Starred"));
+		starred_grid.append (new Gtk.Image.from_icon_name ("starred-symbolic"));
+		starred_grid.append (new Gtk.Label ("Starred"));
 
 		m_mode_button = new ModeButton();
 		m_mode_button.append(all_grid, _("Show all articles"));
@@ -142,7 +141,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		m_articleList = new ArticleList () {
 			vexpand = true
 		};
-		m_articleList.drag_begin.connect ((context) => {
+		m_articleList.row_drag_begin.connect (() => {
 			if (DataBase.readOnly ().read_tags ().is_empty) {
 				m_feedList.newFeedlist (m_articleList.getState (), false, true);
 			}
@@ -150,11 +149,11 @@ public class FeedReader.ColumnView : Gtk.Paned {
 			m_feedList.expand_collapse_category (CategoryID.MASTER.to_string (), false);
 			m_feedList.addEmptyTagRow ();
 		});
-		m_articleList.drag_end.connect ((context) => {
+		m_articleList.row_drag_end.connect (() => {
 			Logger.debug ("ContentPage: articleList drag_end signal");
 			m_feedList.expand_collapse_category (CategoryID.MASTER.to_string (), true);
 		});
-		m_articleList.drag_failed.connect ((context, result) => {
+		m_articleList.row_drag_failed.connect (() => {
 			Logger.debug ("ContentPage: articleList drag_failed signal");
 			if (DataBase.readOnly ().read_tags ().is_empty) {
 				m_feedList.newFeedlist (m_articleList.getState (), false, false);
@@ -162,18 +161,18 @@ public class FeedReader.ColumnView : Gtk.Paned {
 			else {
 				m_feedList.removeEmptyTagRow ();
 			}
-			return false;
 		});
 		setArticleListState ((ArticleListState)Settings.state ().get_enum ("show-articles"));
 
-		var grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		var grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			vexpand = true
 		};
-		grid.add (m_articleList);
-		grid.add (m_mode_button);
+		grid.append (m_articleList);
+		grid.append (m_mode_button);
 
-		m_pane.pack2 (grid, false, false);
+		m_pane.set_end_child (grid);
+		m_pane.set_resize_end_child (false);
+		m_pane.set_shrink_end_child (false);
 
 
 		m_articleList.row_activated.connect ((row) => {
@@ -193,8 +192,12 @@ public class FeedReader.ColumnView : Gtk.Paned {
 
 		this.orientation = Gtk.Orientation.HORIZONTAL;
 		this.set_position (Settings.state ().get_int ("feeds-and-articles-width"));
-		this.pack1 (m_pane, false, false);
-		this.pack2 (m_article_view, true, false);
+		this.set_start_child (m_pane);
+		this.set_resize_start_child (false);
+		this.set_shrink_start_child (false);
+		this.set_end_child (m_article_view);
+		this.set_resize_end_child (true);
+		this.set_shrink_end_child (false);
 		// this.notify["position"].connect (() => {
 		// 	m_headerbar.set_position (this.get_position ());
 		// });
@@ -237,7 +240,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 			clearArticleView ();
 		});
 
-		m_headerbar.size_allocate.connect (() => {
+		m_headerbar.map.connect (() => {
 			m_headerbar.set_paned_positions (m_pane.position, this.position);
 		});
 
@@ -284,18 +287,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 
 	public void newArticleList (Gtk.StackTransitionType transition = Gtk.StackTransitionType.CROSSFADE) {
 		Logger.debug ("ContentPage.newArticleList");
-		int height = m_articleList.get_allocated_height ();
-		if (height == 1) {
-			ulong id = 0;
-			id = m_articleList.draw.connect_after (() => {
-				m_articleList.newList (transition);
-				m_articleList.disconnect (id);
-				return false;
-			});
-		}
-		else {
-			m_articleList.newList (transition);
-		}
+		m_articleList.newList (transition);
 	}
 
 	public void newFeedList (bool defaultSettings = false) {

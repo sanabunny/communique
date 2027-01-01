@@ -27,7 +27,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 
 	public ColumnViewHeader () {
 	    hexpand = true;
-		custom_title = new Gtk.Grid ();
+		title_widget = new Gtk.Grid ();
 	    // orientation = Gtk.Orientation.HORIZONTAL;
 	    show_title_buttons = true;
 
@@ -81,96 +81,91 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		// menubutton.set_menu_model(Utils.getMenu());
 		menubutton.set_tooltip_text (_("Menu"));
 
-		var preferences_button = new Gtk.ModelButton () {
-			text = _("Preferences")
+		var preferences_button = new Gtk.Button.with_label (_("Preferences")) {
+			has_frame = false,
+			halign = Gtk.Align.FILL
 		};
 
-		var shortcuts_button = new Gtk.ModelButton () {
-		    text = _("Shortcuts")
+		var shortcuts_button = new Gtk.Button.with_label (_("Shortcuts")) {
+			has_frame = false,
+			halign = Gtk.Align.FILL
 		};
 
-		var account_button = new Gtk.ModelButton () {
-			text = _("Change Account...")
+		var account_button = new Gtk.Button.with_label (_("Change Account...")) {
+			has_frame = false,
+			halign = Gtk.Align.FILL
 		};
 
-		var import_opml_button = new Gtk.ModelButton () {
-		    text = _("Import OPML File")
+		var import_opml_button = new Gtk.Button.with_label (_("Import OPML File")) {
+			has_frame = false,
+			halign = Gtk.Align.FILL
 		};
 
 		import_opml_button.clicked.connect (() => {
-		    var import_dialog = new Gtk.FileChooserNative (
-	            _("Import From Folder"),
-	            MainWindow.get_default (),
-	            Gtk.FileChooserAction.OPEN,
-	            _("Import"),
-	            _("Cancel")
-	        );
+			var import_dialog = new Gtk.FileChooserNative (
+				_("Import From Folder"),
+				MainWindow.get_default (),
+				Gtk.FileChooserAction.OPEN,
+				_("Import"),
+				_("Cancel")
+			);
 
-	        var filter = new Gtk.FileFilter ();
-	        filter.add_mime_type ("text/x-opml");
+			var filter = new Gtk.FileFilter ();
+			filter.add_mime_type ("text/x-opml");
+			import_dialog.set_filter (filter);
 
-	        import_dialog.set_filter (filter);
+			import_dialog.response.connect ((resp) => {
+				if (resp == Gtk.ResponseType.ACCEPT) {
+					try {
+						Logger.info ("selection-changed");
+						var file = import_dialog.get_file ();
+						uint8[] contents;
+						file.load_contents (null, out contents, null);
+						Logger.debug ((string) contents);
+						FeedReaderBackend.get_default ().importOPML ((string) contents);
+					} catch (GLib.Error e) {
+						Logger.error ("AddNewDialog.importOPML: %s".printf (e.message));
+					}
 
-	        if (import_dialog.run () == Gtk.ResponseType.ACCEPT) {
-	            try {
-    	            Logger.info ("selection-changed");
-    	            var file = import_dialog.get_file ();
-    	            uint8[] contents;
-    	            file.load_contents (null, out contents, null);
-    	            Logger.debug ((string) contents);
-    	            FeedReaderBackend.get_default ().importOPML ((string) contents);
-    	        } catch (GLib.Error e){
-    	            Logger.error ("AddNewDialog.importOPML: %s".printf (e.message));
-    	        }
-
-    	        ColumnView.get_default ().footerSetBusy ();
-	        }
+					ColumnView.get_default ().footerSetBusy ();
+				}
+				import_dialog.destroy ();
+			});
+			import_dialog.show ();
 		});
 
-		var grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		var menu_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 3) {
 			margin_top = 3,
-			margin_bottom = 3,
-			row_spacing = 3
+			margin_bottom = 3
 		};
-		grid.add (import_opml_button);
-		grid.add (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
-		grid.add (account_button);
-		grid.add (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
-		grid.add (shortcuts_button);
-		grid.add (preferences_button);
+		menu_box.append (import_opml_button);
+		menu_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+		menu_box.append (account_button);
+		menu_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+		menu_box.append (shortcuts_button);
+		menu_box.append (preferences_button);
 
-		var popover = new Gtk.Popover (menubutton);
-		popover.add (grid);
+		var popover = new Gtk.Popover ();
+		popover.set_parent (menubutton);
+		popover.set_child (menu_box);
 
 		menubutton.clicked.connect (() => {
+			popover.popup ();
 		});
 
-		preferences_button.button_release_event.connect (() => {
-			SettingsDialog.get_default().showDialog("ui");
-			popover.hide ();
-
-			return Gdk.EVENT_STOP;
+		preferences_button.clicked.connect (() => {
+			SettingsDialog.get_default ().showDialog ("ui");
+			popover.popdown ();
 		});
 
-		shortcuts_button.button_release_event.connect (() => {
+		shortcuts_button.clicked.connect (() => {
 			new Shortcuts ();
-			popover.hide ();
-
-			return Gdk.EVENT_STOP;
+			popover.popdown ();
 		});
 
-		account_button.button_release_event.connect (() => {
+		account_button.clicked.connect (() => {
 			MainWindow.get_default ().setupResetPage ();
-			popover.hide ();
-
-			return Gdk.EVENT_STOP;
-		});
-
-		account_button.button_release_event.connect (() => {
-			MainWindow.get_default ().setupResetPage();
-
-		    return Gdk.EVENT_STOP;
+			popover.popdown ();
 		});
 
 		m_mark_button = new HoverButton (unmarked_icon, marked_icon, false, "m", _("Star article"), _("Unstar article"));
@@ -252,10 +247,10 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 			});
 		});
 
-		var search_grid = new Gtk.Grid () {
+		var search_grid = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
 			valign = Gtk.Align.CENTER
 		};
-		search_grid.add (m_search);
+		search_grid.append (m_search);
 
 		this.pack_start (m_refresh_button);
 		this.pack_start (spacing_widget);
@@ -271,29 +266,12 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 	}
 
 	public void set_paned_positions (int start_position, int end_position, bool start_changed = true) {
-    m_search.width_request = end_position - start_position;
-    	if (start_changed) {
-        	int spacing_position;
-        	child_get (spacing_widget, "position", out spacing_position, null);
-        	var style_context = get_style_context ();
-        	// The left padding between the window and the headerbar widget
-        	int offset = style_context.get_padding (style_context.get_state ()).left;
-        	forall ((widget) => {
-        	    if (widget == custom_title || widget.get_style_context ().has_class ("right")) {
-        	        return;
-        	    }
-
-        	    int widget_position;
-        	    child_get (widget, "position", out widget_position, null);
-        	    if (widget_position < spacing_position) {
-        	        offset += widget.get_allocated_width () + spacing;
-        	    }
-        	});
-
-        	offset += spacing;
-        	spacing_widget.width_request = start_position - int.min (offset, start_position);
-    	}
-    }
+		m_search.width_request = int.max (100, end_position - start_position);
+		if (start_changed) {
+			int offset = m_refresh_button.get_width () + 12;
+			spacing_widget.width_request = int.max (0, start_position - offset);
+		}
+	}
 
 	public void showArticleButtons (bool show) {
 		Logger.debug ("HeaderBar: showArticleButtons %s".printf (sensitive ? "true" : "false"));
@@ -395,9 +373,9 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		// state.setArticleListState (m_state);
 	}
 	public void setTitle (string title) {
-		set_title (title);
+		MainWindow.get_default ().set_title (title);
 	}
 	public void clearTitle () {
-		set_title ("Communique");
+		MainWindow.get_default ().set_title ("Communique");
 	}
 }

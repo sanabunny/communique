@@ -33,6 +33,8 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 	public signal void moveUP ();
 	public signal void deselectRow ();
 	public signal void removeRow ();
+	public signal void row_drag_begin ();
+	public signal void row_drag_end ();
 
 	public CategoryRow (string name, string categorieID, int orderID, uint unread_count, string parentID, int level, bool expanded) {
 		// this.get_style_context ().add_class ("fr-sidebar-row");
@@ -186,6 +188,16 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 						var val = GLib.Value (typeof (string));
 						val.set_string ("cat:" + m_categorieID);
 						return new Gdk.ContentProvider.for_value (val);
+					});
+					drag_source.drag_begin.connect ((drag) => {
+						row_drag_begin ();
+					});
+					drag_source.drag_end.connect ((drag, delete_data) => {
+						row_drag_end ();
+					});
+					drag_source.drag_cancel.connect ((drag, reason) => {
+						row_drag_end ();
+						return false;
 					});
 					this.add_controller (drag_source);
 				}

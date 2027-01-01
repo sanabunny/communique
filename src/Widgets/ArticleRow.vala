@@ -20,6 +20,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 	private bool m_hovering_row = false;
 	private bool m_populated = false;
 	public signal void rowStateChanged (ArticleStatus status);
+	public signal void row_drag_begin ();
+	public signal void row_drag_end ();
+	public signal void row_drag_failed ();
 
 	public ArticleRow (Article article) {
 		m_article = article;
@@ -236,6 +239,16 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 				var val = GLib.Value (typeof (string));
 				val.set_string ("article:" + m_article.getArticleID ());
 				return new Gdk.ContentProvider.for_value (val);
+			});
+			drag_source.drag_begin.connect ((drag) => {
+				row_drag_begin ();
+			});
+			drag_source.drag_end.connect ((drag, delete_data) => {
+				row_drag_end ();
+			});
+			drag_source.drag_cancel.connect ((drag, reason) => {
+				row_drag_failed ();
+				return false;
 			});
 			this.add_controller (drag_source);
 		}

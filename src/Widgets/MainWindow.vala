@@ -28,7 +28,6 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 
 	private MainWindow () {
 		Object (application: FeedReaderApp.get_default (), title: _("Communique"), show_menubar: false);
-		this.window_position = Gtk.WindowPosition.CENTER;
 
 		m_stack = new Gtk.Stack ();
 		m_stack.set_transition_type (Gtk.StackTransitionType.CROSSFADE);
@@ -68,9 +67,8 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		this.notify["maximized"].connect (onMaximizedChanged);
 		var key_ctrl = new Gtk.EventControllerKey ();
 		key_ctrl.key_pressed.connect ((keyval, keycode, state) => shortcuts (keyval, state));
-		this.add_controller (key_ctrl);
+		((Gtk.Widget) this).add_controller (key_ctrl);
 		this.set_child (m_overlay);
-		this.set_events (Gdk.EventMask.KEY_PRESS_MASK);
 		// this.set_titlebar (m_simpleHeader);
 		this.set_title ("Communique");
 		this.set_default_size (Settings.state ().get_int ("window-width"), Settings.state ().get_int ("window-height"));
@@ -155,7 +153,7 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		ColumnView.get_default ().getHeader ().setButtonsSensitive (true);
 
 		if (!ColumnView.get_default ().isFullscreen ()) {
-			ColumnView.get_default ().getHeader ().show_all ();
+			ColumnView.get_default ().getHeader ().show ();
 			header_stack.visible_child_name = "column_view_header";
 		}
 	}
@@ -179,13 +177,12 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 	}
 
 	public InterfaceState getInterfaceState () {
-		int windowWidth = 0;
-		int windowHeight = 0;
-		this.get_size (out windowWidth, out windowHeight);
+		int windowWidth = this.get_width ();
+		int windowHeight = this.get_height ();
 
 		var state = new InterfaceState ();
 		state.setWindowSize (windowHeight, windowWidth);
-		state.setWindowMaximized (this.is_maximized);
+		state.setWindowMaximized (this.maximized);
 		ColumnView.get_default ().saveState (ref state);
 		return state;
 	}
@@ -217,10 +214,8 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 
 	private void setupLoginPage () {
 		m_error_bar = new Gtk.InfoBar ();
-		m_error_bar.no_show_all = true;
-		var error_content = m_error_bar.get_content_area ();
 		m_ErrorMessage = new Gtk.Label ("");
-		error_content.add (m_ErrorMessage);
+		m_error_bar.add_child (m_ErrorMessage);
 		m_error_bar.set_message_type (Gtk.MessageType.WARNING);
 		m_error_bar.set_show_close_button (true);
 
@@ -507,32 +502,32 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 			return true;
 		}
 
-		if (checkShortcut (event, "global-sync")) {
+		if (checkShortcut (keyval, state, "global-sync")) {
 			Logger.debug ("shortcut: sync");
 			var app = FeedReaderApp.get_default ();
 			app.sync ();
 			return true;
 		}
 
-		if (checkShortcut (event, "articlelist-center-selected")) {
+		if (checkShortcut (keyval, state, "articlelist-center-selected")) {
 			Logger.debug ("shortcut: scroll to selcted row");
 			ColumnView.get_default ().centerSelectedRow ();
 			return true;
 		}
 
-		if (checkShortcut (event, "global-search")) {
+		if (checkShortcut (keyval, state, "global-search")) {
 			Logger.debug ("shortcut: focus search");
 			ColumnView.get_default ().getHeader ().focusSearch ();
 			return true;
 		}
 
-		if (checkShortcut (event, "global-quit")) {
+		if (checkShortcut (keyval, state, "global-quit")) {
 			Logger.debug ("shortcut: quit");
 			FeedReaderApp.get_default ().activate_action ("quit", null);
 			return true;
 		}
 
-		if (event.keyval == Gdk.Key.Escape && ColumnView.get_default ().isFullscreen ()) {
+		if (keyval == Gdk.Key.Escape && ColumnView.get_default ().isFullscreen ()) {
 			this.unfullscreen ();
 			ColumnView.get_default ().showPane ();
 			ColumnView.get_default ().leaveFullscreenArticle ();

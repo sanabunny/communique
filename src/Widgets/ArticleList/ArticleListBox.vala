@@ -28,6 +28,9 @@ public class FeedReader.ArticleListBox : Gtk.ListBox {
 
 	public signal void balanceNextScroll(ArticleListBalance mode);
 	public signal void loadDone();
+	public signal void row_drag_begin ();
+	public signal void row_drag_end ();
+	public signal void row_drag_failed ();
 
 	public ArticleListBox(string name)
 	{
@@ -133,17 +136,16 @@ public class FeedReader.ArticleListBox : Gtk.ListBox {
 
 			var newRow = new ArticleRow(item);
 			newRow.rowStateChanged.connect(rowStateChanged);
-			newRow.drag_begin.connect((widget, context) => {
-				highlightRow((widget as ArticleRow).getID());
-				drag_begin(context);
+			newRow.row_drag_begin.connect (() => {
+				highlightRow (newRow.getID ());
+				row_drag_begin ();
 			});
-			newRow.drag_end.connect((widget, context) => {
-				unHighlightRow();
-				drag_end(context);
+			newRow.row_drag_end.connect (() => {
+				unHighlightRow ();
+				row_drag_end ();
 			});
-			newRow.drag_failed.connect((context, result) => {
-				drag_failed(context, result);
-				return false;
+			newRow.row_drag_failed.connect (() => {
+				row_drag_failed ();
 			});
 
 			newRow.realize.connect(() => {

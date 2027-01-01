@@ -23,6 +23,8 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 	public signal void copyFeedURL (string id);
 	public signal void moveUP ();
 	public signal void deselectRow ();
+	public signal void row_drag_begin ();
+	public signal void row_drag_end ();
 
 	public FeedRow (Feed feed, string parentCat, int level) {
 		m_subscribed = true;
@@ -113,6 +115,16 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 					var val = GLib.Value (typeof (string));
 					val.set_string ("feed:" + m_feed.getFeedID () + "," + m_parentCatID);
 					return new Gdk.ContentProvider.for_value (val);
+				});
+				drag_source.drag_begin.connect ((drag) => {
+					row_drag_begin ();
+				});
+				drag_source.drag_end.connect ((drag, delete_data) => {
+					row_drag_end ();
+				});
+				drag_source.drag_cancel.connect ((drag, reason) => {
+					row_drag_end ();
+					return false;
 				});
 				this.add_controller (drag_source);
 			}
