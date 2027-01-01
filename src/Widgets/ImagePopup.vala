@@ -22,7 +22,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 	private double m_currentZoom = 1.0;
 	private Gtk.Scale m_scale;
 	private Gtk.Revealer m_scaleRevealer;
-	private Gtk.EventBox m_eventBox;
+	private Gtk.Box m_eventBox;
 	private Gtk.Overlay m_overlay;
 	private Gtk.Revealer m_revealer;
 	private Gtk.Button m_saveButton;
@@ -51,18 +51,15 @@ public class FeedReader.imagePopup : Gtk.Window {
 		this.title = "";
 		this.decorated = false;
 		this.can_focus = false;
-		this.type_hint = Gdk.WindowTypeHint.DIALOG;
-		this.window_position = Gtk.WindowPosition.CENTER_ON_PARENT;
 		this.transient_for = parent;
 		this.modal = true;
-		this.button_press_event.connect((evt) => {
-			if(!m_hoverImage && !m_hoverHeader)
-			{
-				closeWindow();
-				return true;
+		var win_click = new Gtk.GestureClick ();
+		win_click.pressed.connect ((n_press, x, y) => {
+			if (!m_hoverImage && !m_hoverHeader) {
+				closeWindow ();
 			}
-			return false;
 		});
+		this.add_controller (win_click);
 
 		m_imagePath = imagePath;
 
@@ -90,7 +87,9 @@ public class FeedReader.imagePopup : Gtk.Window {
 		m_scaleRevealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_RIGHT);
 		m_scaleRevealer.add(m_scale);
 
-		var geo = Gdk.Display.get_default().get_monitor_at_window(this.get_root_window()).get_geometry();
+		var surface = parent.get_surface ();
+		var monitor = (surface != null) ? Gdk.Display.get_default ().get_monitor_at_surface (surface) : null;
+		Gdk.Rectangle geo = (monitor != null) ? monitor.get_geometry () : Gdk.Rectangle () { width = 1280, height = 800 };
 		double win_width  = (int)(geo.width*0.8);
 		double win_height = (int)(geo.height*0.8);
 		double min_height = 300;
@@ -157,23 +156,17 @@ public class FeedReader.imagePopup : Gtk.Window {
 		header.pack_start(m_saveButton);
 		header.pack_start(m_zoomButton);
 		header.pack_start(m_scaleRevealer);
-		var headerEvents = new Gtk.EventBox();
-		headerEvents.button_press_event.connect(headerButtonPressed);
-		headerEvents.enter_notify_event.connect(() => {
+		var headerEvents = new Gtk.WindowHandle ();
+		headerEvents.set_child (header);
+		var header_motion = new Gtk.EventControllerMotion ();
+		header_motion.enter.connect ((x, y) => {
 			m_hoverHeader = true;
 			m_dragWindow = false;
-			return false;
 		});
-		headerEvents.leave_notify_event.connect((event) => {
-			if(event.detail != Gdk.NotifyType.VIRTUAL && event.mode != Gdk.CrossingMode.NORMAL)
-			{
-				return false;
-			}
-
+		header_motion.leave.connect (() => {
 			m_hoverHeader = false;
-			return false;
 		});
-		headerEvents.add(header);
+		headerEvents.add_controller (header_motion);
 
 		if(url != null && url != "")
 		{
@@ -201,15 +194,40 @@ public class FeedReader.imagePopup : Gtk.Window {
 		m_overlay.add_overlay(m_revealer);
 
 
-		m_eventBox = new Gtk.EventBox();
-		m_eventBox.button_press_event.connect(eventButtonPressed);
-		m_eventBox.button_release_event.connect(eventButtonReleased);
-		m_eventBox.enter_notify_event.connect(onEnter);
-		m_eventBox.leave_notify_event.connect(onLeave);
-		m_eventBox.key_press_event.connect(keyPressed);
-		m_eventBox.add(m_overlay);
+		m_eventBox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+		m_overlay.hexpand = true;
+		m_overlay.vexpand = true;
+		m_eventBox.append (m_overlay);
 
-		this.add(m_eventBox);
+		var click_ctrl = new Gtk.GestureClick ();
+		click_ctrl.set_button (0);
+		click_ctrl.pressed.connect ((n_press, x, y) => {
+			eventButtonPressed (click_ctrl.get_current_button (), x, y);
+		});
+		click_ctrl.released.connect ((n_press, x, y) => {
+			eventButtonReleased (click_ctrl.get_current_button ());
+		});
+		m_eventBox.add_controller (click_ctrl);
+
+		var motion_ctrl = new Gtk.EventControllerMotion ();
+		motion_ctrl.enter.connect ((x, y) => {
+			onEnter ();
+		});
+		motion_ctrl.leave.connect (() => {
+			onLeave ();
+		});
+		motion_ctrl.motion.connect ((x, y) => {
+			if (m_inDrag) {
+				motionNotify (x, y);
+			}
+		});
+		m_eventBox.add_controller (motion_ctrl);
+
+		var key_ctrl = new Gtk.EventControllerKey ();
+		key_ctrl.key_pressed.connect (keyPressed);
+		this.add_controller (key_ctrl);
+
+		this.set_child (m_eventBox);
 		this.set_size_request((int)win_width, (int)win_height);
 	}
 
@@ -242,135 +260,89 @@ public class FeedReader.imagePopup : Gtk.Window {
 		}
 	}
 
-	private bool headerButtonPressed(Gdk.EventButton evt)
+	private void motionNotify (double x, double y)
 	{
-		if(evt.button == MouseButton.LEFT)
-		{
-			m_dragWindow = true;
-			this.get_window().begin_move_drag(MouseButton.LEFT, (int)evt.x_root, (int)evt.y_root, Gdk.CURRENT_TIME);
-			return true;
-		}
-		return false;
+		m_posX = x;
+		m_posY = y;
+		double diff_x = m_dndX - x;
+		double diff_y = m_dndY - y;
+		m_scroll.vadjustment.value = m_adjY + diff_y;
+		m_scroll.hadjustment.value = m_adjX + diff_x;
 	}
 
-	private bool motionNotify(Gdk.EventMotion evt)
-	{
-		if((evt.state & Gdk.ModifierType.MODIFIER_MASK) >= Gdk.ModifierType.BUTTON2_MASK)
-		{
-			m_posX = evt.x;
-			m_posY = evt.y;
-			double diff_x = m_dndX - evt.x;
-			double diff_y = m_dndY - evt.y;
-			m_scroll.vadjustment.value = m_adjY + diff_y;
-			m_scroll.hadjustment.value = m_adjX + diff_x;
-			return true;
-		}
-		return false;
-	}
-
-	private bool eventButtonPressed(Gdk.EventButton evt)
+	private void eventButtonPressed (uint button, double x, double y)
 	{
 		if(!m_hoverHeader)
 		{
-			if(evt.button == MouseButton.MIDDLE)
+			if(button == MouseButton.MIDDLE)
 			{
 				if(m_OngoingScrollID > 0)
 				{
 					GLib.Source.remove(m_OngoingScrollID);
 					m_OngoingScrollID = 0;
 				}
-				m_posX = evt.x;
-				m_posY = evt.y;
+				m_posX = x;
+				m_posY = y;
 				for(int i = 0; i < 10; ++i)
 				{
 					m_dragBufferX[i] = m_posX;
 					m_dragBufferY[i] = m_posY;
 				}
 				m_inDrag = true;
-				var display = Gdk.Display.get_default();
-				var seat = display.get_default_seat();
-				var pointer = seat.get_pointer();
-				var cursor = new Gdk.Cursor.for_display(display, Gdk.CursorType.FLEUR);
+				this.set_cursor_from_name ("move");
 
-				seat.grab(
-					this.get_window(),
-					Gdk.SeatCapabilities.POINTER,
-					false,
-					cursor,
-					null,
-					null
-				);
-
-				Gtk.device_grab_add(m_eventBox, pointer, false);
-
-				m_dndX = evt.x;
-				m_dndY = evt.y;
+				m_dndX = x;
+				m_dndY = y;
 				m_adjX = m_scroll.hadjustment.value;
 				m_adjY = m_scroll.vadjustment.value;
 				GLib.Timeout.add(10, updateDragMomentum);
-				m_eventBox.motion_notify_event.connect(motionNotify);
-				return true;
 			}
-			else if(evt.button == MouseButton.LEFT)
+			else if(button == MouseButton.LEFT)
 			{
 				closeWindow();
 			}
 		}
-		return false;
 	}
 
-	private bool eventButtonReleased(Gdk.EventButton evt)
+	private void eventButtonReleased (uint button)
 	{
-		if(evt.button == MouseButton.MIDDLE)
+		if(button == MouseButton.MIDDLE)
 		{
 			m_posX = 0;
 			m_posY = 0;
 			m_inDrag = false;
-			var display = Gdk.Display.get_default();
-			var seat = display.get_default_seat();
-			var pointer = seat.get_pointer();
-			Gtk.device_grab_remove(m_eventBox, pointer);
-			seat.ungrab();
-			m_eventBox.motion_notify_event.disconnect(motionNotify);
+			this.set_cursor (null);
 			m_OngoingScrollID = GLib.Timeout.add(20, ScrollDragRelease);
+		}
+	}
+
+
+	private bool keyPressed (uint keyval, uint keycode, Gdk.ModifierType state)
+	{
+		if(keyval == Gdk.Key.Escape)
+		{
+			closeWindow();
 			return true;
 		}
 		return false;
 	}
 
-
-	private bool keyPressed(Gdk.EventKey evt)
-	{
-		if(evt.keyval == Gdk.Key.Escape)
-		{
-			closeWindow();
-		}
-		return false;
-	}
-
-	private bool onEnter(Gdk.EventCrossing event)
+	private void onEnter ()
 	{
 		m_hoverImage = true;
 		m_revealer.set_reveal_child(true);
 		m_revealer.show();
-		return true;
 	}
 
-	private bool onLeave(Gdk.EventCrossing event)
+	private void onLeave ()
 	{
-		if(event.detail != Gdk.NotifyType.VIRTUAL && event.mode != Gdk.CrossingMode.NORMAL)
-		{
-			return false;
-		}
-
 		if(m_dragWindow)
 		{
-			return false;
+			return;
 		}
 
 		m_hoverImage = false;
 		m_revealer.set_reveal_child(false);
-		return true;
 	}
 
 	private bool updateDragMomentum()

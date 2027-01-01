@@ -144,21 +144,40 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 
 		var view = new WebKit.WebView ();
 		view.set_settings (settings);
-		view.set_events (Gdk.EventMask.POINTER_MOTION_MASK);
-		view.set_events (Gdk.EventMask.SCROLL_MASK);
-		view.set_events (Gdk.EventMask.BUTTON_PRESS_MASK);
-		view.set_events (Gdk.EventMask.BUTTON_RELEASE_MASK);
-		view.set_events (Gdk.EventMask.KEY_PRESS_MASK);
+		var click_ctrl = new Gtk.GestureClick ();
+		click_ctrl.set_button (0);
+		click_ctrl.pressed.connect ((n_press, x, y) => {
+			onClick (click_ctrl.get_current_button (), x, y);
+		});
+		click_ctrl.released.connect ((n_press, x, y) => {
+			onRelease (click_ctrl.get_current_button ());
+		});
+		view.add_controller (click_ctrl);
+
+		var motion_ctrl = new Gtk.EventControllerMotion ();
+		motion_ctrl.motion.connect ((x, y) => {
+			onMouseMotion (x, y);
+			if (m_inDrag) {
+				updateScroll (y);
+			}
+		});
+		view.add_controller (motion_ctrl);
+
+		var scroll_ctrl = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.VERTICAL);
+		scroll_ctrl.scroll.connect ((dx, dy) => {
+			return onScroll (scroll_ctrl, dx, dy);
+		});
+		view.add_controller (scroll_ctrl);
+
+		var key_ctrl = new Gtk.EventControllerKey ();
+		key_ctrl.key_pressed.connect (onKeyPress);
+		view.add_controller (key_ctrl);
+
 		view.load_changed.connect (open_link);
 		view.context_menu.connect (onContextMenu);
 		view.mouse_target_changed.connect (onMouseOver);
-		view.button_press_event.connect (onClick);
-		view.button_release_event.connect (onRelease);
-		view.motion_notify_event.connect (onMouseMotion);
 		view.enter_fullscreen.connect (enterFullscreenVideo);
 		view.leave_fullscreen.connect (leaveFullscreenVideo);
-		view.scroll_event.connect (onScroll);
-		view.key_press_event.connect (onKeyPress);
 		view.web_process_terminated.connect (onCrash);
 		view.notify["estimated-load-progress"].connect (printProgress);
 		//view.load_failed.connect (loadFailed);
@@ -491,97 +510,60 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 	}
 
 
-	private bool onClick (Gdk.EventButton event)
+	private void onClick (uint button, double x, double y)
 	{
-		if (event.button == MouseButton.MIDDLE)
+		if (button == MouseButton.MIDDLE)
 		{
-			m_posY = event.y;
+			m_posY = y;
 			for (int i = 0; i < 10; ++i)
 			{
 				m_dragBuffer[i] = m_posY;
 			}
 			m_inDrag = true;
-
-			var display = Gdk.Display.get_default ();
-			var seat = display.get_default_seat ();
-			var pointer = seat.get_pointer ();
-			var cursor = new Gdk.Cursor.for_display (display, Gdk.CursorType.FLEUR);
-
-			seat.grab (
-				m_currentView.get_window (),
-				Gdk.SeatCapabilities.POINTER,
-				false,
-				cursor,
-				null,
-				null
-			);
-
-			Gtk.device_grab_add (this, pointer, false);
+			m_currentView.set_cursor_from_name ("move");
 			GLib.Timeout.add (10, updateDragMomentum, GLib.Priority.HIGH);
-			m_currentView.motion_notify_event.connect (updateScroll);
-			return true;
 		}
-
-		return false;
 	}
 
-	private bool onRelease (Gdk.EventButton event)
+	private void onRelease (uint button)
 	{
-		if (event.button == MouseButton.MIDDLE)
+		if (button == MouseButton.MIDDLE)
 		{
-			m_currentView.motion_notify_event.disconnect (updateScroll);
 			m_inDrag = false;
 			m_OngoingScrollID = GLib.Timeout.add (20, ScrollDragRelease, GLib.Priority.HIGH);
-
-			var display = Gdk.Display.get_default ();
-			var seat = display.get_default_seat ();
-			var pointer = seat.get_pointer ();
-			Gtk.device_grab_remove (this, pointer);
-			seat.ungrab ();
-
-			return true;
+			m_currentView.set_cursor (null);
 		}
-
-		return false;
 	}
 
-	private bool onMouseMotion (Gdk.EventMotion event)
+	private void onMouseMotion (double x, double y)
 	{
-		m_posX2 = event.x;
-		m_posY2 = event.y;
-		return false;
+		m_posX2 = x;
+		m_posY2 = y;
 	}
 
-	private bool onScroll (Gdk.EventScroll event)
+	private bool onScroll (Gtk.EventControllerScroll ctrl, double dx, double dy)
 	{
-		if ((event.state & Gdk.ModifierType.CONTROL_MASK) == Gdk.ModifierType.CONTROL_MASK)
+		if ((ctrl.get_current_event_state () & Gdk.ModifierType.CONTROL_MASK) != 0)
 		{
-			switch (event.direction)
+			if (dy < 0)
 			{
-				case Gdk.ScrollDirection.UP:
-				m_currentView.zoom_level -= 0.25;
-				break;
-
-				case Gdk.ScrollDirection.DOWN:
 				m_currentView.zoom_level += 0.25;
-				break;
-
-				case Gdk.ScrollDirection.SMOOTH:
-				m_currentView.zoom_level -= 10 * (event.delta_y / event.y_root);
-				break;
 			}
-
+			else if (dy > 0)
+			{
+				m_currentView.zoom_level -= 0.25;
+			}
 			return true;
 		}
 
 		return false;
 	}
 
-	private bool onKeyPress (Gdk.EventKey event)
+	private bool onKeyPress (uint keyval, uint keycode, Gdk.ModifierType state)
 	{
-		if ((event.state & Gdk.ModifierType.CONTROL_MASK) == Gdk.ModifierType.CONTROL_MASK)
+		if ((state & Gdk.ModifierType.CONTROL_MASK) == Gdk.ModifierType.CONTROL_MASK)
 		{
-			switch (event.keyval)
+			switch (keyval)
 			{
 				case Gdk.Key.KP_0:
 				if (m_FullscreenArticle)
@@ -607,13 +589,11 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		return false;
 	}
 
-	private bool updateScroll (Gdk.EventMotion event)
+	private void updateScroll (double y)
 	{
-		double scroll = m_posY - event.y;
-		m_posY = event.y;
+		double scroll = m_posY - y;
+		m_posY = y;
 		setScrollPos (getScrollPos () + (int)scroll);
-
-		return false;
 	}
 
 	public void load (string? id = null)
@@ -688,7 +668,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		}
 	}
 
-	private bool onContextMenu (WebKit.ContextMenu menu, Gdk.Event event, WebKit.HitTestResult hitTest)
+	private bool onContextMenu (WebKit.ContextMenu menu, WebKit.HitTestResult hitTest)
 	{
 		var menuItems = menu.get_items ().copy ();
 		foreach (var menuItem in menuItems)
@@ -968,8 +948,15 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		return false;
 	}
 
-	public void sendEvent (Gdk.EventKey event) {
-		m_currentView.key_press_event (event);
+	public void sendEvent (uint keyval, uint keycode, Gdk.ModifierType state) {
+		if (onKeyPress (keyval, keycode, state)) {
+			return;
+		}
+		if (keyval == Gdk.Key.Up) {
+			setScrollPos (getScrollPos () - 40);
+		} else if (keyval == Gdk.Key.Down) {
+			setScrollPos (getScrollPos () + 40);
+		}
 	}
 
 }
