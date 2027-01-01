@@ -13,7 +13,6 @@ shared_library(
   vala_args: vala_args,
   dependencies: [
     libpeas,
-    libgd,
     gtk,
     gee,
     libsecret,

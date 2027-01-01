@@ -17,7 +17,9 @@ public class FeedReader.imagePopup : Gtk.Window {
 
 	private Gtk.ScrolledWindow m_scroll;
 	private string m_imagePath;
-	private Gtk.ImageView m_image;
+	private Gtk.Image m_image;
+	private Gdk.Pixbuf? m_pixbuf = null;
+	private double m_currentZoom = 1.0;
 	private Gtk.Scale m_scale;
 	private Gtk.Revealer m_scaleRevealer;
 	private Gtk.EventBox m_eventBox;
@@ -64,17 +66,23 @@ public class FeedReader.imagePopup : Gtk.Window {
 
 		m_imagePath = imagePath;
 
-		var file = GLib.File.new_for_path(m_imagePath);
-		m_image = new Gtk.ImageView();
-		m_image.zoomable = true;
-		m_image.load_from_file_async.begin(file, 0);
+		m_image = new Gtk.Image();
+		try
+		{
+			m_pixbuf = new Gdk.Pixbuf.from_file(m_imagePath);
+			m_image.set_from_pixbuf(m_pixbuf);
+		}
+		catch(GLib.Error e)
+		{
+			Logger.error(@"imagePopup: failed to load $m_imagePath: $(e.message)");
+		}
 
 		m_scale = new Gtk.Scale.with_range(Gtk.Orientation.HORIZONTAL, m_minZoom, m_maxZoom, 0.2);
 		m_scale.draw_value = false;
 		m_scale.set_size_request(200, 0);
 		m_scale.add_mark(1.0, Gtk.PositionType.BOTTOM, null);
 		m_scale.value_changed.connect(() => {
-			m_image.scale = m_scale.get_value();
+			setImageScale(m_scale.get_value());
 		});
 
 		m_scaleRevealer = new Gtk.Revealer();
@@ -106,7 +114,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 		else if(img_width > win_width)
 		{
 			m_initZoom = win_width/img_width;
-			m_image.scale = m_initZoom;
+			setImageScale(m_initZoom);
 		}
 
 		if(img_height * m_initZoom <= win_height)
@@ -126,31 +134,18 @@ public class FeedReader.imagePopup : Gtk.Window {
 			Utils.saveImageDialog(m_imagePath);
 		});
 
-		m_image.notify["scale"].connect(onImageScrolled);
 		m_zoomButton = new Gtk.ToggleButton();
 		m_zoomButton.add(new Gtk.Image.from_icon_name("zoom-in-symbolic", Gtk.IconSize.BUTTON));
 		m_zoomButton.toggled.connect(() => {
-			if(!m_zoomButton.get_active())
-			{
-				m_image.notify["scale"].disconnect(onImageScrolled);
-			}
 			if(m_zoomButton.get_active())
 			{
-				m_scale.set_value(m_image.scale);
+				m_scale.set_value(m_currentZoom);
 				m_scaleRevealer.set_reveal_child(true);
 			}
 			else
 			{
-				m_image.scale = m_initZoom;
+				setImageScale(m_initZoom);
 				m_scaleRevealer.set_reveal_child(false);
-			}
-
-			if(!m_zoomButton.get_active())
-			{
-				GLib.Timeout.add(150, () => {
-					m_image.notify["scale"].connect(onImageScrolled);
-					return false;
-				});
 			}
 		});
 
@@ -219,23 +214,33 @@ public class FeedReader.imagePopup : Gtk.Window {
 		this.show_all();
 	}
 
-	public void onImageScrolled()
+	private void setImageScale(double scale)
 	{
-		if(m_image.scale > m_maxZoom)
+		if(scale > m_maxZoom)
 		{
-			m_image.scale = m_maxZoom;
+			scale = m_maxZoom;
+		}
+		else if(scale < m_minZoom)
+		{
+			scale = m_minZoom;
+		}
+
+		m_currentZoom = scale;
+		if(m_pixbuf == null)
+		{
 			return;
 		}
 
-		if(m_image.scale < m_minZoom)
+		int width = (int)(m_pixbuf.get_width() * scale);
+		int height = (int)(m_pixbuf.get_height() * scale);
+		if(width > 0 && height > 0)
 		{
-			m_image.scale = m_minZoom;
-			return;
+			var scaled = m_pixbuf.scale_simple(width, height, Gdk.InterpType.BILINEAR);
+			if(scaled != null)
+			{
+				m_image.set_from_pixbuf(scaled);
+			}
 		}
-
-		m_zoomButton.set_active(true);
-		m_scaleRevealer.set_reveal_child(true);
-		m_scale.set_value(m_image.scale);
 	}
 
 	private bool headerButtonPressed(Gdk.EventButton evt)

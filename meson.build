@@ -77,8 +77,6 @@ constants = vcs_tag(
 
 
 # Build libraries
-subdir('libraries/libgd')
-subdir('libraries/libgtkimageview')
 subdir('libraries/libIvy')
 subdir('libraries/htmlclean')
 subdir('libraries/WebExtension')
@@ -89,8 +87,6 @@ subdir('data')
 
 
 # VAPI's
-libgd_vapi          = vala_compiler.find_library('gd-1.0', dirs: VAPI_DIR)
-gtkimageview_vapi   = vala_compiler.find_library('gtkimageview', dirs: VAPI_DIR)
 htmlclean_vapi      = vala_compiler.find_library('htmlclean', dirs: VAPI_DIR)
 rss_glib_vapi       = vala_compiler.find_library('rss-glib-1.0', dirs: VAPI_DIR)
 
@@ -99,23 +95,6 @@ htmlclean  = declare_dependency(
   link_with: htmlclean_lib,
   include_directories: htmlclean_inc,
   dependencies: htmlclean_vapi
-)
-
-# libgd
-libgd = declare_dependency(
-  link_with: gd_lib,
-  include_directories: gd_inc,
-  dependencies: [libgd_vapi]
-)
-
-# GtkImageView
-libgtkimageview = declare_dependency(
-  link_with: gtkimageview_lib,
-  include_directories: gtkimageview_inc,
-  dependencies: [
-    gtkimageview_vapi,
-    c_compiler.find_library('m', required: false)
-  ]
 )
 
 # libIvy
@@ -254,9 +233,7 @@ communique_deps = [
     goa,
     posix,
     libivy,
-    libgtkimageview,
     htmlclean,
-    libgd,
     libgranite
   ]
 

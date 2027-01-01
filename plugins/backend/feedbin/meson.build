@@ -13,7 +13,6 @@ static_lib = static_library(
   vala_args: vala_args,
   dependencies: [
     libpeas,
-    libgd,
     gtk,
     gee,
     libsecret,
@@ -39,7 +38,6 @@ plugin_lib = shared_library(
   vala_args: vala_args,
   dependencies: [
     libpeas,
-    libgd,
     gtk,
     gee,
     libsecret,
@@ -82,7 +80,6 @@ plugin_test = executable(
   vala_args: vala_args + ['--disable-warnings'],
   dependencies: [
     libpeas,
-    libgd,
     gtk,
     gee,
     libsecret,
