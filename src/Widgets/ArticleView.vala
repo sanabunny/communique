@@ -673,7 +673,10 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 
 	public void load (string? id = null)
 	{
-		string articleID = (id == null) ? m_currentArticle : id;
+		string? articleID = (id == null) ? m_currentArticle : id;
+		if (articleID == null || articleID == "") {
+			return;
+		}
 		fillContent (articleID);
 	}
 
