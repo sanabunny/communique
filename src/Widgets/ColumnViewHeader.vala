@@ -74,8 +74,8 @@ public class FeedReader.ColumnViewHeader : Gtk.Box {
 
 		var share_icon = new Gtk.Image.from_icon_name ("document-export");
 		var tag_icon = new Gtk.Image.from_icon_name ("tag");
-		var marked_icon = new Gtk.Image.from_icon_name ("user-bookmarks");
-		var unmarked_icon = new Gtk.Image.from_icon_name ("bookmark-missing");
+		var marked_icon = new Gtk.Image.from_icon_name ("starred-symbolic");
+		var unmarked_icon = new Gtk.Image.from_icon_name ("non-starred-symbolic");
 		var read_icon = new Gtk.Image.from_icon_name ("mail-read");
 		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread");
 		var close_icon = new Gtk.Image.from_icon_name ("window-close-symbolic");
