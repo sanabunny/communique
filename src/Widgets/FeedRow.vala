@@ -33,12 +33,17 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 
 		if (m_feed.getFeedID () != FeedID.SEPARATOR.to_string ()) {
 			var rowhight = 30;
-			m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+			m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+				hexpand = true
+			};
 			m_icon = createFavIcon ();
-			m_icon.margin_start = level * 24;
+			m_icon.margin_start = level * 24 + 8;
+			m_icon.margin_end = 8;
+			m_icon.pixel_size = 16;
 
 			m_label = new Gtk.Label (null) {
-				halign = Gtk.Align.START
+				halign = Gtk.Align.START,
+				hexpand = true
 			};
 			m_label.set_markup (m_feed.getTitle ());
 			// m_label.set_size_request (0, rowhight);
@@ -59,7 +64,11 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 			markIcon.tooltip_markup = Granite.markup_accel_tooltip ({"<Shift>a"}, "Mark as Read");
 			m_unreadStack.add_named (markIcon, "mark");
 
-			m_unreadBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+			m_unreadBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+				margin_start = 8,
+				margin_end = 8,
+				halign = Gtk.Align.END
+			};
 			m_unreadBox.append (m_unreadStack);
 			var unread_click = new Gtk.GestureClick ();
 			unread_click.set_button (1);

@@ -59,7 +59,10 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 
 
 
-		m_stack = new Gtk.Stack ();
+		m_stack = new Gtk.Stack () {
+			halign = Gtk.Align.CENTER,
+			hexpand = true
+		};
 		m_stack.set_transition_type (Gtk.StackTransitionType.NONE);
 		m_stack.set_transition_duration (0);
 		m_stack.add_named (m_icon_expanded, "expanded");
@@ -87,7 +90,8 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_expandBox.add_controller (expand_motion);
 
 		m_label = new Gtk.Label (m_name) {
-			halign = Gtk.Align.START
+			halign = Gtk.Align.START,
+			hexpand = true
 		};
 		m_label.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
 		m_label.set_ellipsize (Pango.EllipsizeMode.END);
@@ -104,7 +108,11 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		markIcon.tooltip_markup = Granite.markup_accel_tooltip ({"<Shift>a"}, "Mark as Read");
 		m_unreadStack.add_named (markIcon, "mark");
 
-		m_unreadBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+		m_unreadBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+			margin_start = 8,
+			margin_end = 8,
+			halign = Gtk.Align.END
+		};
 		m_unreadBox.append (m_unreadStack);
 		var unread_click = new Gtk.GestureClick ();
 		unread_click.set_button (1);
@@ -124,6 +132,7 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_unreadBox.add_controller (unread_motion);
 		activateUnreadEventbox (true);
 
+		m_box.hexpand = true;
 		m_box.append (m_expandBox);
 		m_box.append (m_label);
 		m_box.append (m_unreadBox);

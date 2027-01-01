@@ -15,6 +15,7 @@ public class FeedReader.ServiceInfo : Gtk.Box {
 	public ServiceInfo () {
 		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_logo = new Gtk.Image.from_file ("");
+		m_logo.pixel_size = 48;
 		m_label = new Gtk.Label ("") {
 			halign = Gtk.Align.CENTER,
 			margin_start = 10,

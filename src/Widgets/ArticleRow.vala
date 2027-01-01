@@ -150,10 +150,18 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_marked_eventbox.add_controller (marked_click);
 
 		m_icon = createFavIcon ();
+		m_icon.pixel_size = 24;
+		m_icon.vexpand = true;
+		m_icon.valign = Gtk.Align.CENTER;
 
+		m_marked_eventbox.margin_top = 5;
+		m_marked_eventbox.margin_bottom = 5;
+
+		icon_box.margin_start = 8;
+		icon_box.margin_end = 8;
 		icon_box.append (m_icon);
-		icon_box.append (m_marked_eventbox);
 		icon_box.append (m_unread_eventbox);
+		icon_box.append (m_marked_eventbox);
 
 		string short_preview = "";
 
@@ -181,7 +189,8 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		var feed = DataBase.readOnly ().read_feed (m_article.getFeedID ());
 		var feedLabel = new Gtk.Label (null) {
 			valign = Gtk.Align.START,
-			halign = Gtk.Align.START
+			halign = Gtk.Align.START,
+			hexpand = true
 		};
 		if (feed != null) {
 			feedLabel.set_markup (feed.getTitle ());
@@ -190,6 +199,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		feedLabel.set_ellipsize (Pango.EllipsizeMode.END);
 		var dateLabel = new Gtk.Label (m_article.getDateNice ());
 		dateLabel.get_style_context ().add_class ("dim-label");
+		dateLabel.halign = Gtk.Align.END;
 		dateLabel.xalign = 1.0f;
 		dateLabel.yalign = 0.5f;
 		var date_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 10);
@@ -197,7 +207,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		date_box.append (dateLabel);
 
 
-		var text_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+		var text_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
+			hexpand = true
+		};
 		text_box.margin_end = 15;
 		text_box.margin_top = 8;
 		text_box.margin_bottom = 8;
@@ -205,7 +217,9 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		text_box.append (m_label);
 		text_box.append (body_label);
 
-		var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+		var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+			hexpand = true
+		};
 		box.append (icon_box);
 		box.append (text_box);
 
