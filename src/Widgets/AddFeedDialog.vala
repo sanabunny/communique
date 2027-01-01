@@ -46,7 +46,7 @@ public class FeedReader.AddFeedDialog : Gtk.Window {
         var add_feed_button = new Gtk.Button.with_label (_("Add Feed")) {
             can_default = true
         };
-        add_feed_button.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+        add_feed_button.get_style_context ().add_class ("suggested-action");
         add_feed_button.clicked.connect (() => {
             add_feed ();
         });
@@ -70,7 +70,6 @@ public class FeedReader.AddFeedDialog : Gtk.Window {
 
         add (main_grid);
 
-        show_all ();
     }
 
     private void add_feed () {

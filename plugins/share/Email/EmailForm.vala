@@ -40,7 +40,7 @@ public class FeedReader.EmailForm : ShareForm {
 		m_textView.border_width = 2;
 
 		var scrolled = new Gtk.ScrolledWindow(null, null);
-		scrolled.get_style_context().add_class(Gtk.STYLE_CLASS_FRAME);
+		scrolled.get_style_context().add_class("frame");
 		scrolled.add(m_textView);
 
 		int margin = 5;
@@ -51,7 +51,7 @@ public class FeedReader.EmailForm : ShareForm {
 
 		var button = new Gtk.Button.with_label(_("Send"));
 		button.halign = Gtk.Align.END;
-		button.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		button.get_style_context().add_class("suggested-action");
 		button.clicked.connect(() => { share(); });
 
 		var backButton = new Gtk.Button.from_icon_name("go-previous-symbolic");
@@ -76,7 +76,6 @@ public class FeedReader.EmailForm : ShareForm {
 		this.orientation = Gtk.Orientation.VERTICAL;
 		this.spacing = 5;
 		this.margin = 10;
-		this.show_all();
 	}
 
 	public string getTo()

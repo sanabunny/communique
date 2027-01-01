@@ -31,7 +31,7 @@ public class FeedReader.TagPopoverRow : Gtk.ListBoxRow {
 		circle.margin_end = 3;
 		var label = new Gtk.Label(tag.getTitle());
 		label.set_alignment(0, 0.5f);
-		m_clear = new Gtk.Image.from_icon_name("edit-clear-symbolic", Gtk.IconSize.MENU);
+		m_clear = new Gtk.Image.from_icon_name("edit-clear-symbolic");
 		m_clear.margin_end = 5;
 		m_clear.opacity = 0.7;
 
@@ -57,7 +57,6 @@ public class FeedReader.TagPopoverRow : Gtk.ListBoxRow {
 		this.add(m_revealer);
 		this.margin_top = 1;
 		this.margin_bottom = 1;
-		this.show_all();
 	}
 
 	private bool onEnter()

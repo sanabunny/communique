@@ -29,7 +29,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 	    hexpand = true;
 		custom_title = new Gtk.Grid ();
 	    // orientation = Gtk.Orientation.HORIZONTAL;
-	    show_close_button = true;
+	    show_title_buttons = true;
 
 		bool updating = Settings.state ().get_boolean ("currently-updating");
 		m_refresh_button = new UpdateButton.from_icon_name ("view-refresh-symbolic", _("Update feeds"), "<Ctrl>r", true, true);
@@ -67,16 +67,16 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		// 	hexpand = true
 		// };
 
-		var share_icon = new Gtk.Image.from_icon_name ("document-export", Gtk.IconSize.LARGE_TOOLBAR);
-		var tag_icon = new Gtk.Image.from_icon_name ("tag", Gtk.IconSize.LARGE_TOOLBAR);
-		var marked_icon = new Gtk.Image.from_icon_name ("user-bookmarks", Gtk.IconSize.LARGE_TOOLBAR);
-		var unmarked_icon = new Gtk.Image.from_icon_name ("bookmark-missing", Gtk.IconSize.LARGE_TOOLBAR);
-		var read_icon = new Gtk.Image.from_icon_name ("mail-read", Gtk.IconSize.LARGE_TOOLBAR);
-		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread", Gtk.IconSize.LARGE_TOOLBAR);
-		var close_icon = new Gtk.Image.from_icon_name ("window-close-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+		var share_icon = new Gtk.Image.from_icon_name ("document-export");
+		var tag_icon = new Gtk.Image.from_icon_name ("tag");
+		var marked_icon = new Gtk.Image.from_icon_name ("user-bookmarks");
+		var unmarked_icon = new Gtk.Image.from_icon_name ("bookmark-missing");
+		var read_icon = new Gtk.Image.from_icon_name ("mail-read");
+		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread");
+		var close_icon = new Gtk.Image.from_icon_name ("window-close-symbolic");
 
 		var menubutton = new Gtk.Button();
-		menubutton.image = new Gtk.Image.from_icon_name("open-menu", Gtk.IconSize.LARGE_TOOLBAR);
+		menubutton.image = new Gtk.Image.from_icon_name("open-menu");
 		// menubutton.set_use_popover(true);
 		// menubutton.set_menu_model(Utils.getMenu());
 		menubutton.set_tooltip_text (_("Menu"));
@@ -144,7 +144,6 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		popover.add (grid);
 
 		menubutton.clicked.connect (() => {
-			popover.show_all ();
 		});
 
 		preferences_button.button_release_event.connect (() => {
@@ -190,7 +189,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		m_close_button.set_focus_on_click (false);
 		m_close_button.set_tooltip_text (_ ("Close article"));
 		m_close_button.sensitive = false;
-		m_close_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		m_close_button.get_style_context ().add_class ("flat");
 		m_close_button.clicked.connect ( () => {
 			closeArticle ();
 		});
@@ -200,7 +199,7 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 		m_tag_button.set_focus_on_click (false);
 		m_tag_button.set_tooltip_text (_ ("Tag article"));
 		m_tag_button.sensitive = false;
-		m_tag_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		m_tag_button.get_style_context ().add_class ("flat");
 		m_tag_button.clicked.connect (() => {
 			popOpened ();
 			var pop = new TagPopover (m_tag_button);
@@ -211,11 +210,11 @@ public class FeedReader.ColumnViewHeader : Gtk.HeaderBar {
 
 
 		m_print_button = new Gtk.Button ();
-		m_print_button.image = new Gtk.Image.from_icon_name ("printer", Gtk.IconSize.LARGE_TOOLBAR);
+		m_print_button.image = new Gtk.Image.from_icon_name ("printer");
 		m_print_button.set_focus_on_click (false);
 		m_print_button.set_tooltip_text (_ ("Print article"));
 		m_print_button.sensitive = false;
-		m_print_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		m_print_button.get_style_context ().add_class ("flat");
 		m_print_button.clicked.connect ( () => {
 			ColumnView.get_default ().print ();
 		});

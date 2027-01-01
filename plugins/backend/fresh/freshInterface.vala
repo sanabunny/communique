@@ -137,7 +137,7 @@ public class FeedReader.freshInterface : FeedServerInterface {
 		m_revealer.add(frame);
 		//---------------------------------------------------------------------
 
-		var logo = new Gtk.Image.from_icon_name("feed-service-fresh", Gtk.IconSize.MENU);
+		var logo = new Gtk.Image.from_icon_name("feed-service-fresh");
 
 		var loginLabel = new Gtk.Label(_("Log in to your freshRSS server."));
 		loginLabel.get_style_context().add_class("h2");
@@ -147,7 +147,7 @@ public class FeedReader.freshInterface : FeedServerInterface {
 		var loginButton = new Gtk.Button.with_label(_("Login"));
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
-		loginButton.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		loginButton.get_style_context().add_class("suggested-action");
 		loginButton.clicked.connect(() => { tryLogin(); });
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);

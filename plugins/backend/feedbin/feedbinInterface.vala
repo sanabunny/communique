@@ -93,7 +93,7 @@ public class FeedReader.FeedbinInterface : FeedServerInterface {
 		grid.attach(password_label, 0, 1, 1, 1);
 		grid.attach(m_passwordEntry, 1, 1, 1, 1);
 
-		var logo = new Gtk.Image.from_icon_name("feed-service-feedbin", Gtk.IconSize.MENU);
+		var logo = new Gtk.Image.from_icon_name("feed-service-feedbin");
 
 		var loginLabel = new Gtk.Label(_("Log in to Feedbin."));
 		loginLabel.get_style_context().add_class("h2");
@@ -102,7 +102,7 @@ public class FeedReader.FeedbinInterface : FeedServerInterface {
 
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
-		loginButton.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		loginButton.get_style_context().add_class("suggested-action");
 		loginButton.clicked.connect(() => {
 			tryLogin();
 		});

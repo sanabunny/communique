@@ -46,11 +46,11 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 
 
-		m_icon_collapsed = new Gtk.Image.from_icon_name ("pan-end-symbolic", Gtk.IconSize.SMALL_TOOLBAR);
+		m_icon_collapsed = new Gtk.Image.from_icon_name ("pan-end-symbolic");
 		// m_icon_collapsed.get_style_context ().add_class ("fr-sidebar-symbolic");
 		m_icon_collapsed.opacity = m_opacity;
 
-		m_icon_expanded = new Gtk.Image.from_icon_name ("pan-down-symbolic", Gtk.IconSize.SMALL_TOOLBAR);
+		m_icon_expanded = new Gtk.Image.from_icon_name ("pan-down-symbolic");
 		// m_icon_expanded.get_style_context ().add_class ("fr-sidebar-symbolic");
 		m_icon_expanded.opacity = m_opacity;
 
@@ -87,7 +87,7 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_unreadStack = new Gtk.Stack ();
 		m_unreadStack.add_named (m_unread, "unreadCount");
 		m_unreadStack.add_named (new Gtk.Label (""), "nothing");
-		var markIcon = new Gtk.Image.from_icon_name ("mail-read-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+		var markIcon = new Gtk.Image.from_icon_name ("mail-read-symbolic");
 		markIcon.tooltip_markup = Granite.markup_accel_tooltip ({"<Shift>a"}, "Mark as Read");
 		m_unreadStack.add_named (markIcon, "mark");
 
@@ -116,7 +116,6 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_revealer.add (m_eventBox);
 		m_revealer.set_reveal_child (false);
 		this.add (m_revealer);
-		this.show_all ();
 
 		set_unread_count (m_unread_count);
 
@@ -344,7 +343,6 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		row.set_size_request (this.get_allocated_width (), 0);
 		row.reveal (true);
 		window.add (row);
-		window.show_all ();
 		return window;
 	}
 
@@ -520,7 +518,6 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		// pop.show ();
 		// this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);
 
-		menu.show_all ();
 		menu.popup_at_pointer (null);
 
 		return true;
@@ -574,7 +571,7 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		}
 
 		var renameButton = new Gtk.Button.with_label (label);
-		renameButton.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		renameButton.get_style_context ().add_class ("suggested-action");
 		renameButton.clicked.connect ( () => {
 			renameEntry.activate ();
 		});
@@ -585,7 +582,6 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		renameBox.pack_start (renameButton, false, false, 0);
 
 		popRename.add (renameBox);
-		popRename.show_all ();
 		this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);
 	}
 

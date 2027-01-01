@@ -128,7 +128,6 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 		this.add(box);
 		this.set_relative_to(widget);
 		this.set_position(Gtk.PositionType.BOTTOM);
-		this.show_all();
 
 		var cursor = new Gdk.Cursor.for_display(Gdk.Display.get_default(), Gdk.CursorType.HAND1);
 		eventbox.get_window().set_cursor(cursor);
@@ -163,7 +162,7 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 
 	private Gtk.Image getIcon(string name, string tooltip)
 	{
-		var icon = new Gtk.Image.from_icon_name(name, Gtk.IconSize.MENU);
+		var icon = new Gtk.Image.from_icon_name(name);
 		icon.halign = Gtk.Align.END;
 		icon.set_tooltip_text(tooltip);
 		return icon;

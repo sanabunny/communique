@@ -21,7 +21,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 	public ShareRow(string type, string id, string username, string iconName) {
 		m_id = id;
 		m_type = type;
-		var icon = new Gtk.Image.from_icon_name(iconName, Gtk.IconSize.DND);
+		var icon = new Gtk.Image.from_icon_name(iconName);
 
 		string service_name = "";
 

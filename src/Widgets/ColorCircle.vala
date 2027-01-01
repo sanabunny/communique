@@ -39,7 +39,6 @@ public class FeedReader.ColorCircle : Gtk.EventBox {
 		}
 
 		this.add(m_icon);
-		this.show_all();
 	}
 
 	public void newColor(int color)
@@ -54,7 +53,6 @@ public class FeedReader.ColorCircle : Gtk.EventBox {
 	{
 		this.remove(m_icon);
 		this.add(m_icon_light);
-		this.show_all();
 		return true;
 	}
 
@@ -62,7 +60,6 @@ public class FeedReader.ColorCircle : Gtk.EventBox {
 	{
 		this.remove(m_icon_light);
 		this.add(m_icon);
-		this.show_all();
 		return true;
 	}
 

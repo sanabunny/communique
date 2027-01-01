@@ -76,10 +76,10 @@ public class FeedReader.Shortcuts : Gtk.Window {
 
         var headerbar = new Gtk.HeaderBar () {
             decoration_layout = "close:",
-            show_close_button = true,
+            show_title_buttons = true,
             title = _("Shortcuts")
         };
-        headerbar.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+        headerbar.get_style_context ().add_class ("flat");
         headerbar.get_style_context ().add_class (Gtk.STYLE_CLASS_TITLEBAR);
         headerbar.get_style_context ().add_class ("default-decoration");
 
@@ -90,7 +90,6 @@ public class FeedReader.Shortcuts : Gtk.Window {
 
         add (main_grid);
 
-        show_all ();
     }
 
     private class NameLabel : Gtk.Label {

@@ -318,7 +318,6 @@ public class FeedReader.feedList : Gtk.ScrolledWindow {
 
 		initCollapseCategories ();
 		restoreSelectedRow ();
-		this.show_all ();
 		vadjustment.notify["upper"].connect (restoreScrollPos);
 	}
 

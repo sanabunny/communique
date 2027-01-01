@@ -52,7 +52,7 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 			m_unreadStack.set_transition_duration (0);
 			m_unreadStack.add_named (m_unread, "unreadCount");
 			m_unreadStack.add_named (new Gtk.Label (""), "nothing");
-			var markIcon = new Gtk.Image.from_icon_name ("mail-read-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+			var markIcon = new Gtk.Image.from_icon_name ("mail-read-symbolic");
 			markIcon.tooltip_markup = Granite.markup_accel_tooltip ({"<Shift>a"}, "Mark as Read");
 			m_unreadStack.add_named (markIcon, "mark");
 
@@ -80,7 +80,6 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 			m_revealer.set_reveal_child (false);
 			this.add (m_revealer);
 			this.no_show_all = true;;
-			m_revealer.show_all ();
 
 			set_unread_count (m_feed.getUnread ());
 
@@ -129,7 +128,7 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 	}
 
 	public Gtk.Image createFavIcon () {
-		var icon = new Gtk.Image.from_icon_name ("internet-feed", Gtk.IconSize.SMALL_TOOLBAR);
+		var icon = new Gtk.Image.from_icon_name ("internet-feed");
 
 		var favicon = FavIcon.for_feed (m_feed);
 		favicon.get_surface.begin ( (obj, res) => {
@@ -157,7 +156,6 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 		window.set_visual (visual);
 		window.get_style_context ().add_class ("transparentBG");
 		window.add (icon);
-		window.show_all ();
 		return window;
 	}
 
@@ -210,7 +208,6 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 			showRenamePopover ();
 		});
 
-		menu.show_all ();
 		menu.popup_at_pointer (null);
 		return true;
 	}
@@ -230,7 +227,7 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 		});
 
 		var renameButton = new Gtk.Button.with_label (_ ("Rename"));
-		renameButton.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		renameButton.get_style_context ().add_class ("suggested-action");
 		renameButton.clicked.connect (() => {
 			renameEntry.activate ();
 		});
@@ -241,7 +238,6 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 		renameBox.pack_start (renameButton, false, false, 0);
 
 		popRename.add (renameBox);
-		popRename.show_all ();
 		this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);
 	}
 

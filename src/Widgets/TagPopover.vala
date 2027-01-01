@@ -85,7 +85,6 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		this.add(m_box);
 		this.set_relative_to(widget);
 		this.set_position(Gtk.PositionType.BOTTOM);
-		this.show_all();
 
 		if(m_tags.size == 0)
 		{
@@ -218,7 +217,6 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		if(m_list.get_children().length() == 0)
 		{
 			m_stack.set_visible_child_name("empty");
-			this.show_all();
 		}
 
 		ColumnView.get_default().removeTagFromSelectedRow(row.getTagID());

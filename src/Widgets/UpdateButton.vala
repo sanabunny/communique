@@ -27,7 +27,7 @@ public class FeedReader.UpdateButton : Gtk.Button {
 
 	public UpdateButton.from_icon_name(string iconname, string tooltip, string shortcut, bool progressPopup = false, bool cancellable = false)
 	{
-		m_icon = new Gtk.Image.from_icon_name(iconname, Gtk.IconSize.LARGE_TOOLBAR) {
+		m_icon = new Gtk.Image.from_icon_name(iconname) {
 			tooltip_markup = Granite.markup_accel_tooltip ({shortcut}, tooltip)
 		};
 		setup(cancellable, progressPopup);
@@ -65,7 +65,6 @@ public class FeedReader.UpdateButton : Gtk.Button {
 		this.set_relief(Gtk.ReliefStyle.NONE);
 		this.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
 		this.set_focus_on_click(false);
-		this.show_all();
 	}
 
 	public void updating(bool status, bool insensitive = true)
@@ -120,7 +119,6 @@ public class FeedReader.UpdateButton : Gtk.Button {
 
 		if(m_status && !m_Popover.get_visible())
 		{
-			m_Popover.show_all();
 			return true;
 		}
 

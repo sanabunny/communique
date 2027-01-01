@@ -23,13 +23,13 @@ public class FeedReader.LoginRow : Gtk.ListBoxRow {
 	{
 		m_info = info;
 
-		var icon = new Gtk.Image.from_icon_name(info.iconName, Gtk.IconSize.MENU);
+		var icon = new Gtk.Image.from_icon_name(info.iconName);
 		icon.margin_start = 10;
 		var label = new Gtk.Label(info.name);
 		label.set_alignment(0.0f, 0.5f);
 		label.get_style_context().add_class("h3");
 
-		var infoIcon = new Gtk.Image.from_icon_name("dialog-information", Gtk.IconSize.LARGE_TOOLBAR);
+		var infoIcon = new Gtk.Image.from_icon_name("dialog-information");
 		var infoButton = new Gtk.Button();
 		infoButton.set_image(infoIcon);
 		infoButton.set_relief(Gtk.ReliefStyle.NONE);
@@ -103,7 +103,6 @@ public class FeedReader.LoginRow : Gtk.ListBoxRow {
 	private void infoClicked()
 	{
 		var pop = new BackendInfoPopover(m_infoStack, m_info);
-		pop.show_all();
 		pop.closed.connect_after(() => {
 			GLib.Timeout.add(50, () => {
 				if(!m_hovered)

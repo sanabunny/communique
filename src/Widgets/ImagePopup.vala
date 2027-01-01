@@ -129,13 +129,13 @@ public class FeedReader.imagePopup : Gtk.Window {
 			}
 		}
 
-		m_saveButton = new Gtk.Button.from_icon_name("document-save-symbolic", Gtk.IconSize.BUTTON);
+		m_saveButton = new Gtk.Button.from_icon_name("document-save-symbolic");
 		m_saveButton.clicked.connect(() => {
 			Utils.saveImageDialog(m_imagePath);
 		});
 
 		m_zoomButton = new Gtk.ToggleButton();
-		m_zoomButton.add(new Gtk.Image.from_icon_name("zoom-in-symbolic", Gtk.IconSize.BUTTON));
+		m_zoomButton.add(new Gtk.Image.from_icon_name("zoom-in-symbolic"));
 		m_zoomButton.toggled.connect(() => {
 			if(m_zoomButton.get_active())
 			{
@@ -150,7 +150,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 		});
 
 		var header = new Gtk.HeaderBar ();
-		header.show_close_button = true;
+		header.show_title_buttons = true;
 		header.set_size_request(0, 30);
 		header.get_style_context().add_class("imageOverlay");
 		header.get_style_context().add_class("titlebar");
@@ -211,7 +211,6 @@ public class FeedReader.imagePopup : Gtk.Window {
 
 		this.add(m_eventBox);
 		this.set_size_request((int)win_width, (int)win_height);
-		this.show_all();
 	}
 
 	private void setImageScale(double scale)

@@ -44,7 +44,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 
 		var crashLabel = new Gtk.Label (_ ("WebKit has crashed"));
 		crashLabel.get_style_context ().add_class (Granite.STYLE_CLASS_H2_LABEL);
-		var crashIcon = new Gtk.Image.from_icon_name ("face-sad", Gtk.IconSize.BUTTON);
+		var crashIcon = new Gtk.Image.from_icon_name ("face-sad");
 		var crashLabelBox = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 5);
 		crashLabelBox.pack_start (crashLabel);
 		crashLabelBox.pack_start (crashIcon);
@@ -217,7 +217,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 					article.getFeedID ()
 				)
 			, "file://" + GLib.Environment.get_user_data_dir () + "/communique/data/images/");
-			this.show_all ();
 			return false;
 		}, GLib.Priority.HIGH_IDLE);
 	}

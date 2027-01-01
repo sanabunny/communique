@@ -72,7 +72,7 @@ namespace FeedReader {
 			item_map = new Gee.HashMap<int, Item> ();
 
 			var style = get_style_context ();
-			style.add_class (Gtk.STYLE_CLASS_LINKED);
+			style.add_class ("linked");
 			style.add_class ("raised");                 // needed for toolbars
 		}
 
@@ -131,7 +131,6 @@ namespace FeedReader {
 			item_map[index] = item;
 
 			add (item);
-			item.show_all ();
 
 			mode_added (index, w);
 

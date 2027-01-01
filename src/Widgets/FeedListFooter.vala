@@ -22,7 +22,7 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 	private RemoveButton m_removeButton;
 
 	public FeedListFooter () {
-		get_style_context  ().add_class (Gtk.STYLE_CLASS_FLAT);
+		get_style_context  ().add_class ("flat");
 		m_addButton = new AddButton ();
 		m_removeButton = new RemoveButton ();
 		m_addSpinner = new Gtk.Spinner ();
@@ -44,13 +44,11 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 
 	public void setBusy () {
 		m_addStack.set_visible_child_name ("spinner");
-		m_addStack.show_all ();
 	}
 
 	public void setReady () {
 		m_addStack.set_visible_child_name ("button");
 		m_addSpinner.start ();
-		m_addStack.show_all ();
 	}
 
 	public void setRemoveButtonSensitive (bool sensitive) {
@@ -78,7 +76,6 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 
 		var pop = new Gtk.Popover (m_addStack);
 		pop.add (label);
-		pop.show_all ();
 	}
 }
 
@@ -100,18 +97,17 @@ public class FeedReader.AddButton : Gtk.Grid {
 		};
 		add_grid.attach (add_feed_button, 0, 0);
 		add_grid.attach (add_folder_button, 0, 1);
-		add_grid.show_all ();
 
 		var add_popover = new Gtk.Popover (null);
 		add_popover.add (add_grid);
 
 		var add_button = new Gtk.MenuButton () {
-			image = new Gtk.Image.from_icon_name ("list-add-symbolic", Gtk.IconSize.SMALL_TOOLBAR),
+			image = new Gtk.Image.from_icon_name ("list-add-symbolic"),
 			always_show_image = true,
 			label = _("Add Feed or Folder..."),
 			popover = add_popover
 		};
-		add_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		add_button.get_style_context ().add_class ("flat");
 
 		add_feed_button.clicked.connect (() => {
             new AddFeedDialog ();
@@ -130,7 +126,7 @@ public class FeedReader.RemoveButton : Gtk.Button {
 	private string m_id;
 
 	public RemoveButton () {
-		image = new Gtk.Image.from_icon_name ("list-remove-symbolic", Gtk.IconSize.SMALL_TOOLBAR);
+		image = new Gtk.Image.from_icon_name ("list-remove-symbolic");
 		clicked.connect (onClick);
 		set_tooltip_text (_("Remove feed or category"));
 	}

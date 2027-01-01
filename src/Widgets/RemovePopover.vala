@@ -45,11 +45,10 @@ public class FeedReader.RemovePopover : Gtk.Popover {
 		}
 
 		var removeButton = new Gtk.Button.with_label(_("Remove \"%s\"").printf(m_name));
-		removeButton.get_style_context().add_class(Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+		removeButton.get_style_context().add_class("destructive-action");
 		removeButton.clicked.connect(removeX);
 		removeButton.margin = 6;
 		this.add(removeButton);
-		this.show_all();
 	}
 
 	public void removeX()

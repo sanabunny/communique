@@ -42,7 +42,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		skip_taskbar_hint = true;
 		window_position = Gtk.WindowPosition.CENTER_ON_PARENT;
 
-		var image = new Gtk.Image.from_icon_name ("dialog-warning", Gtk.IconSize.DIALOG);
+		var image = new Gtk.Image.from_icon_name ("dialog-warning");
 
 		var badge = new Gtk.Image () {
     		gicon = new ThemedIcon ("avatar-default"),
@@ -72,7 +72,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		secondary_label.xalign = 0;
 
 		// reset_button = new Gtk.Button.with_label (_("Change Account"));
-		// reset_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+		// reset_button.get_style_context ().add_class ("destructive-action");
 
 		var message_grid = new Gtk.Grid ();
         message_grid.column_spacing = 12;
@@ -81,13 +81,12 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		message_grid.attach (overlay, 0, 0, 1, 2);
 		message_grid.attach (primary_label, 1, 0, 1, 1);
 		message_grid.attach (secondary_label, 1, 1, 1, 1);
-		message_grid.show_all ();
 
 		get_content_area ().add (message_grid);
 		add_button ("Cancel", Gtk.ResponseType.CANCEL);
 		// add_button (reset_button, Gtk.ResponseType.ACCEPT);
 		var reset_button = add_button (_("Change Account"), Gtk.ResponseType.ACCEPT);
-		reset_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+		reset_button.get_style_context ().add_class ("destructive-action");
 
 		response.connect ((response_id) => {
 			if (response_id == Gtk.ResponseType.ACCEPT) {

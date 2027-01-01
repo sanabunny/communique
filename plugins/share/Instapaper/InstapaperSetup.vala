@@ -89,7 +89,7 @@ public class FeedReader.InstapaperSetup : ServiceSetup {
 			{
 				m_id = id;
 				m_api.addAccount(id, m_api.pluginID(), username, m_api.getIconName(), m_api.pluginName());
-				m_login_button.get_style_context().remove_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+				m_login_button.get_style_context().remove_class("suggested-action");
 				m_login_revealer.set_reveal_child(false);
 				m_isLoggedIN = true;
 				m_iconStack.set_visible_child_name("loggedIN");
@@ -109,7 +109,7 @@ public class FeedReader.InstapaperSetup : ServiceSetup {
 		else
 		{
 			m_login_revealer.set_reveal_child(true);
-			m_login_button.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+			m_login_button.get_style_context().add_class("suggested-action");
 			m_userEntry.grab_focus();
 		}
 	}

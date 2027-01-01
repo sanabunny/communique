@@ -67,7 +67,6 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 
 	public void showDialog (string panel)
 	{
-		this.show_all ();
 		m_stack.set_visible_child_name (panel);
 	}
 
@@ -134,7 +133,7 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		m_serviceList.set_sort_func (sortFunc);
 
 		action_bar = new Gtk.ActionBar ();
-		action_bar.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		action_bar.get_style_context ().add_class ("flat");
 
 		m_errorBar = new InfoBar ("");
 
@@ -202,11 +201,11 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		}
 
 		var addAccount = new Gtk.Button () {
-			image = new Gtk.Image.from_icon_name ("list-add-symbolic", Gtk.IconSize.SMALL_TOOLBAR),
+			image = new Gtk.Image.from_icon_name ("list-add-symbolic"),
 			always_show_image = true,
 			label = _("Add Account...")
 		};
-		addAccount.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		addAccount.get_style_context ().add_class ("flat");
 		// m_serviceList.add (addAccount);
 		action_bar.pack_start (addAccount);
 
@@ -306,7 +305,6 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 		box.pack_start (label, true, true, 0);
 		box.pack_end (new Gtk.Separator (Gtk.Orientation.HORIZONTAL), false, false, 0);
-		box.show_all ();
 
 		var r1 = row as ServiceSetup;
 

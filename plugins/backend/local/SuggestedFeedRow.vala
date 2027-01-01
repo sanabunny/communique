@@ -59,7 +59,6 @@ public class FeedReader.SuggestedFeedRow : Gtk.ListBoxRow {
 		box2.pack_start(new Gtk.Separator(Gtk.Orientation.HORIZONTAL));
 		this.add(box2);
 		this.set_tooltip_text(m_desc);
-		show_all();
 
 		var uri = GLib.Uri.parse(url, GLib.UriFlags.NONE);
 		var fakeFeed = new Feed(uri.get_host(), null, null, 0);
@@ -78,11 +77,10 @@ public class FeedReader.SuggestedFeedRow : Gtk.ListBoxRow {
 		}
 		else
 		{
-			icon = new Gtk.Image.from_icon_name("feed-rss-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+			icon = new Gtk.Image.from_icon_name("feed-rss-symbolic");
 		}
 
 		iconStack.add_named(icon, "icon");
-		show_all();
 		iconStack.set_visible_child_name("icon");
 	}
 

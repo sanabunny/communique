@@ -44,7 +44,6 @@ public class FeedReader.InfoBar : Gtk.Revealer {
 
 	public void reveal()
 	{
-		this.show_all();
 		this.set_reveal_child(true);
 	}
 

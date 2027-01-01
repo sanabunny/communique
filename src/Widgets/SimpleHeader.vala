@@ -32,7 +32,7 @@ public class FeedReader.SimpleHeader : Gtk.HeaderBar {
 		back_grid.add (m_backButton);
 
 		this.pack_start (back_grid);
-		this.show_close_button = true;
+		this.show_title_buttons = true;
 		this.set_title ("Communique");
 	}
 

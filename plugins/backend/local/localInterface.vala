@@ -72,15 +72,14 @@ public class FeedReader.localInterface : FeedServerInterface {
 		loginButton.add(loginStack);
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
-		loginButton.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		loginButton.get_style_context().add_class("suggested-action");
 		loginButton.clicked.connect(() => {
 			tryLogin();
 			loginButton.set_sensitive(false);
 			waitingSpinner.start();
-			loginButton.get_style_context().remove_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+			loginButton.get_style_context().remove_class("suggested-action");
 			loginStack.set_visible_child_name("waiting");
 		});
-		loginButton.show_all();
 
 		var headlineLabel = new Gtk.Label("Recommended Feeds:");
 		headlineLabel.get_style_context().add_class("h1");
@@ -132,7 +131,7 @@ public class FeedReader.localInterface : FeedServerInterface {
 		var scroll = new Gtk.ScrolledWindow(null, null);
 		scroll.set_size_request(450, 0);
 		scroll.set_halign(Gtk.Align.CENTER);
-		scroll.get_style_context().add_class(Gtk.STYLE_CLASS_FRAME);
+		scroll.get_style_context().add_class("frame");
 		scroll.add(m_feedlist);
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
@@ -197,7 +196,6 @@ public class FeedReader.localInterface : FeedServerInterface {
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
 		box.pack_start(label, true, true, 0);
 		box.pack_end(new Gtk.Separator(Gtk.Orientation.HORIZONTAL), false, false, 0);
-		box.show_all();
 
 		if(before == null)
 		{

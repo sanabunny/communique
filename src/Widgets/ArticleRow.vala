@@ -29,7 +29,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_revealer.set_reveal_child (false);
 		this.set_size_request (0, 100);
 		this.add (m_revealer);
-		this.show_all ();
 
 		populate ();
 	}
@@ -87,16 +86,16 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		var icon_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
 		icon_box.set_size_request (24, 0);
 
-		var marked_icon = new Gtk.Image.from_icon_name ("starred", Gtk.IconSize.SMALL_TOOLBAR);
-		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic", Gtk.IconSize.SMALL_TOOLBAR) {
+		var marked_icon = new Gtk.Image.from_icon_name ("starred");
+		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic") {
 			tooltip_markup = Granite.markup_accel_tooltip ({"r"}, _ ("Mark as read"))
 		};
 		unread_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
 
-		var unmarked_icon = new Gtk.Image.from_icon_name ("non-starred-symbolic", Gtk.IconSize.SMALL_TOOLBAR) {
+		var unmarked_icon = new Gtk.Image.from_icon_name ("non-starred-symbolic") {
 			tooltip_markup = Granite.markup_accel_tooltip ({"m"}, _ ("Unstar article"))
 		};
-		var read_icon = new Gtk.Image.from_icon_name ("mail-read-symbolic", Gtk.IconSize.SMALL_TOOLBAR) {
+		var read_icon = new Gtk.Image.from_icon_name ("mail-read-symbolic") {
 			tooltip_markup = Granite.markup_accel_tooltip ({"r"}, _ ("Mark as unread"))
 		};
 		read_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
@@ -114,7 +113,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_unread_eventbox.set_events (Gdk.EventMask.LEAVE_NOTIFY_MASK);
 		m_unread_eventbox.set_size_request (16, 16);
 		m_unread_eventbox.add (m_unread_stack);
-		m_unread_eventbox.show_all ();
 		if (m_article.getUnread () == ArticleStatus.UNREAD) {
 			m_unread_stack.set_visible_child_name ("unread");
 		} else if (m_article.getUnread () == ArticleStatus.READ) {
@@ -134,7 +132,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_marked_eventbox.set_events (Gdk.EventMask.LEAVE_NOTIFY_MASK);
 		m_marked_eventbox.set_size_request (16, 16);
 		m_marked_eventbox.add (m_marked_stack);
-		m_marked_eventbox.show_all ();
 		if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("marked");
 		} else if (m_article.getMarked () == ArticleStatus.UNMARKED) {
@@ -186,7 +183,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		feedLabel.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
 		feedLabel.set_ellipsize (Pango.EllipsizeMode.END);
 		var dateLabel = new Gtk.Label (m_article.getDateNice ());
-		dateLabel.get_style_context ().add_class (Gtk.STYLE_CLASS_DIM_LABEL);
+		dateLabel.get_style_context ().add_class ("dim-label");
 		dateLabel.set_alignment (1.0f, 0.5f);
 		var date_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 10);
 		date_box.pack_start (feedLabel, true, true, 0);
@@ -213,7 +210,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_eventBox.leave_notify_event.connect (rowLeave);
 		m_eventBox.button_press_event.connect (rowClick);
 		m_eventBox.add (box);
-		m_eventBox.show_all ();
 
 		// Make the this widget a DnD source.
 		if (!Settings.general ().get_boolean ("only-feeds")
@@ -261,7 +257,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 	}
 
 	private Gtk.Image createFavIcon () {
-		var icon = new Gtk.Image.from_icon_name ("feed-rss-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+		var icon = new Gtk.Image.from_icon_name ("feed-rss-symbolic");
 
 		Feed? feed = DataBase.readOnly ().read_feed (m_article.getFeedID ());
 		var favicon = FavIcon.for_feed (feed);
@@ -288,7 +284,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		window.set_visual (visual);
 		window.get_style_context ().add_class ("transparentBG");
 		window.add (icon);
-		window.show_all ();
 		return window;
 	}
 
@@ -386,7 +381,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		var menu = new Gtk.Menu ();
 		menu.append (copy_url_menuitem);
 
-		menu.show_all ();
 		menu.popup_at_pointer (null);
 	}
 
@@ -421,7 +415,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		}
 
 		FeedReaderBackend.get_default ().updateArticleRead (m_article);
-		show_all ();
 		return m_article.getUnread ();
 	}
 
@@ -455,7 +448,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		} else if (m_article.getUnread () == ArticleStatus.UNREAD) {
 			m_unread_stack.set_visible_child_name ("read");
 		}
-		this.show_all ();
 		return true;
 	}
 
@@ -466,7 +458,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		} else {
 			m_unread_stack.set_visible_child_name ("unread");
 		}
-		this.show_all ();
 		return true;
 	}
 
@@ -500,7 +491,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		}
 
 		FeedReaderBackend.get_default ().updateArticleMarked (m_article);
-		this.show_all ();
 		return m_article.getMarked ();
 	}
 
@@ -530,7 +520,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		} else if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("unmarked");
 		}
-		this.show_all ();
 		return true;
 	}
 
@@ -542,7 +531,6 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		} else if (m_article.getMarked () == ArticleStatus.MARKED) {
 			m_marked_stack.set_visible_child_name ("marked");
 		}
-		this.show_all ();
 		return true;
 	}
 

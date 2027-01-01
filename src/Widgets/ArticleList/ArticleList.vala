@@ -528,7 +528,6 @@ public class FeedReader.ArticleList : Gtk.Overlay {
 			m_overlay = null;
 		});
 		this.add_overlay(m_overlay);
-		this.show_all();
 	}
 
 	public void dismissOverlay()

@@ -29,7 +29,7 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 
 	public InAppNotification.withIcon(string message, string icon, string? tooltip = null, int timeout = 5)
 	{
-		m_Button = new Gtk.Button.from_icon_name(icon, Gtk.IconSize.BUTTON);
+		m_Button = new Gtk.Button.from_icon_name(icon);
 		setup(message, tooltip, timeout);
 	}
 
@@ -54,7 +54,7 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 
 	private void setup(string message, string? tooltip, int timeout)
 	{
-		var close_button = new Gtk.Button.from_icon_name ("window-close-symbolic", Gtk.IconSize.MENU);
+		var close_button = new Gtk.Button.from_icon_name ("window-close-symbolic");
 		close_button.get_style_context ().add_class ("close-button");
 		close_button.clicked.connect (() => {
 			dismiss ();

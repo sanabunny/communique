@@ -35,7 +35,6 @@ public class FeedReader.SharePopover : Gtk.Popover {
 		this.set_modal (true);
 		this.set_relative_to (widget);
 		this.set_position (Gtk.PositionType.BOTTOM);
-		this.show_all ();
 	}
 
 	public void refreshList () {
@@ -75,7 +74,6 @@ public class FeedReader.SharePopover : Gtk.Popover {
 
 		main_grid.add (add_button);
 
-		add_button.show_all ();
 		// main_grid.add (add_button);
 	}
 

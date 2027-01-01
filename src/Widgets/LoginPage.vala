@@ -55,7 +55,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		var scroll = new Gtk.ScrolledWindow (null, null);
 		scroll.set_size_request (450, 0);
 		scroll.set_halign (Gtk.Align.CENTER);
-		scroll.get_style_context ().add_class (Gtk.STYLE_CLASS_FRAME);
+		scroll.get_style_context ().add_class ("frame");
 		scroll.add (m_accountList);
 
 		m_layout.pack_start (welcomeText, false, true, 0);
@@ -66,7 +66,6 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		this.set_transition_type (Gtk.StackTransitionType.SLIDE_LEFT);
 		this.add_named (m_page, "web");
 		this.add_named (m_layout, "selectScreen");
-		this.show_all ();
 		reset ();
 	}
 
@@ -96,7 +95,6 @@ public class FeedReader.LoginPage : Gtk.Stack {
 			}
 		});
 
-		m_accountList.show_all ();
 	}
 
 	public void reset ()
@@ -140,7 +138,6 @@ public class FeedReader.LoginPage : Gtk.Stack {
 				});
 			} else {
 				m_activeWidget = plug.getWidget ();
-				m_activeWidget.show_all ();
 
 				this.add_named (m_activeWidget, "loginWidget");
 				this.set_visible_child_name ("loginWidget");

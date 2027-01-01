@@ -26,7 +26,6 @@ public class FeedReader.ArticleListEmptyLabel : Gtk.Grid {
 		// this.set_margin_left(30);
 		// this.set_margin_right(30);
 		// this.set_justify(Gtk.Justification.CENTER);
-		this.show_all();
 	}
 
 	public void build(string selectedID, FeedListType type, ArticleListState state, string searchTerm)
@@ -186,11 +185,10 @@ public class FeedReader.ArticleListEmptyLabel : Gtk.Grid {
 			}
 
 		}
-		this.get_style_context().add_class(Gtk.STYLE_CLASS_DIM_LABEL);
+		this.get_style_context().add_class("dim-label");
 		// this.set_text(message);
 
 		var alert_view = new Granite.Widgets.AlertView ((_("No Results")), message, "edit-find-symbolic");
 		attach (alert_view, 0, 0);
-		alert_view.show_all ();
 	}
 }

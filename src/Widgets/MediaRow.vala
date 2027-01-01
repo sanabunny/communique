@@ -41,7 +41,7 @@ public class FeedReader.mediaRow : Gtk.ListBoxRow {
 			icon_name = "media-playback-start-symbolic";
 			break;
 		}
-		var icon = new Gtk.Image.from_icon_name(icon_name, Gtk.IconSize.SMALL_TOOLBAR);
+		var icon = new Gtk.Image.from_icon_name(icon_name);
 
 		var label = new Gtk.Label(GLib.Uri.unescape_string(fileName));
 		label.set_line_wrap_mode(Pango.WrapMode.WORD);
@@ -56,7 +56,6 @@ public class FeedReader.mediaRow : Gtk.ListBoxRow {
 
 		this.add(box);
 		this.margin = 2;
-		this.show_all();
 	}
 
 	public string getURL()

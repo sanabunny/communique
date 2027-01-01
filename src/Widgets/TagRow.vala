@@ -33,7 +33,6 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		m_pop = new ColorPopover (m_circle);
 
 		m_circle.clicked.connect ((color) => {
-			m_pop.show_all ();
 		});
 
 		m_pop.newColorSelected.connect ((color) => {
@@ -62,7 +61,6 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		m_eventBox.add (m_revealer);
 
 		this.add (m_eventBox);
-		this.show_all ();
 
 		if (Utils.canManipulateContent ()) {
 			const Gtk.TargetEntry[] accepted_targets = {
@@ -168,7 +166,6 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		menu.append (rename_tag_menuitem);
 		menu.append (delete_tag_menuitem);
 
-		menu.show_all ();
 		menu.popup_at_pointer (null);
 
 		rename_tag_menuitem.activate.connect (() => {
@@ -247,7 +244,6 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		renameBox.pack_start (renameButton, false, false, 0);
 
 		popRename.add (renameBox);
-		popRename.show_all ();
 		this.set_state_flags (Gtk.StateFlags.PRELIGHT, false);
 	}
 }

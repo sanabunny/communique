@@ -109,7 +109,7 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		grid.set_valign(Gtk.Align.CENTER);
 		grid.set_halign(Gtk.Align.CENTER);
 
-		var logo = new Gtk.Image.from_icon_name("feed-service-nextcloud", Gtk.IconSize.MENU);
+		var logo = new Gtk.Image.from_icon_name("feed-service-nextcloud");
 
 		grid.attach(urlLabel, 0, 0, 1, 1);
 		grid.attach(m_urlEntry, 1, 0, 1, 1);
@@ -163,7 +163,7 @@ public class FeedReader.OwncloudNewsInterface : FeedServerInterface {
 		var loginButton = new Gtk.Button.with_label(_("Login"));
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
-		loginButton.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		loginButton.get_style_context().add_class("suggested-action");
 		loginButton.clicked.connect(() => { tryLogin(); });
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);

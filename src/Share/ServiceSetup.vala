@@ -59,12 +59,12 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_login_button.clicked.connect(login);
 
 		m_logout_button = new Gtk.Button ();
-		m_logout_button.image = new Gtk.Image.from_icon_name ("edit-delete-symbolic", Gtk.IconSize.SMALL_TOOLBAR);
+		m_logout_button.image = new Gtk.Image.from_icon_name ("edit-delete-symbolic");
 		m_logout_button.hexpand = false;
 		m_logout_button.margin = 10;
 		m_logout_button.clicked.connect(logout);
 
-		var loggedIN = new Gtk.Image.from_icon_name("feed-status-ok", Gtk.IconSize.LARGE_TOOLBAR);
+		var loggedIN = new Gtk.Image.from_icon_name("feed-status-ok");
 
 		m_spinner = new Gtk.Spinner();
 		m_spinner.set_size_request(16, 16);
@@ -78,7 +78,7 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 0);
 		m_box.set_size_request(0, 50);
 
-		var icon = new Gtk.Image.from_icon_name(iconName, Gtk.IconSize.DND);
+		var icon = new Gtk.Image.from_icon_name(iconName);
 		icon.set_size_request(100, 0);
 
 		var label = new Gtk.Label(m_name);
@@ -112,7 +112,6 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_revealer.set_reveal_child(false);
 
 		this.add(m_revealer);
-		this.show_all();
 
 		if(m_isLoggedIN)
 		{
@@ -162,7 +161,6 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		}
 
 		m_revealer.set_reveal_child(true);
-		this.show_all();
 	}
 
 	public void unreveal()

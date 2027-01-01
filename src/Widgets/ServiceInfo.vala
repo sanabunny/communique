@@ -21,7 +21,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 		};
 		m_label.set_ellipsize (Pango.EllipsizeMode.END);
 		m_label.get_style_context ().add_class (Granite.STYLE_CLASS_H3_LABEL);
-		m_label.get_style_context ().add_class (Gtk.STYLE_CLASS_DIM_LABEL);
+		m_label.get_style_context ().add_class ("dim-label");
 
 		m_offline = new Gtk.Label ("OFFLINE") {
 			halign = Gtk.Align.CENTER,
@@ -64,7 +64,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 				m_stack.set_visible_child_name ("spinner");
 			}
 			else {
-				m_logo.set_from_icon_name (service_icon, Gtk.IconSize.BUTTON);
+				m_logo.set_from_icon_name (service_icon);
 				m_label.set_label (user_name);
 				m_stack.set_visible_child_name ("info");
 				if (server != "none") {
@@ -73,7 +73,6 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 			}
 		}
 
-		show_all ();
 	}
 
 	public void setOffline () {

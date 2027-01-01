@@ -13,15 +13,15 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 
 	public FullscreenHeader () {
 		var fullscreen_header = new Gtk.HeaderBar () {
-			show_close_button = false
+			show_title_buttons = false
 		};
 		fullscreen_header.get_style_context ().add_class ("titlebar");
 		fullscreen_header.get_style_context ().add_class ("imageOverlay");
 
-		var share_icon = new Gtk.Image.from_icon_name ("document-export", Gtk.IconSize.LARGE_TOOLBAR);
-		var tag_icon = new Gtk.Image.from_icon_name ("tag", Gtk.IconSize.LARGE_TOOLBAR);
-		var read_icon = new Gtk.Image.from_icon_name ("mail-read", Gtk.IconSize.LARGE_TOOLBAR);
-		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread", Gtk.IconSize.LARGE_TOOLBAR);
+		var share_icon = new Gtk.Image.from_icon_name ("document-export");
+		var tag_icon = new Gtk.Image.from_icon_name ("tag");
+		var read_icon = new Gtk.Image.from_icon_name ("mail-read");
+		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread");
 
 		var read_button = new HoverButton (read_icon, unread_icon, false, "r", _("Mark as unread"), _("Mark as read"));
 		read_button.clicked.connect (() => {
@@ -32,7 +32,7 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		tag_button.add (tag_icon);
 		tag_button.set_focus_on_click (false);
 		tag_button.set_tooltip_text (_("Tag article"));
-		tag_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		tag_button.get_style_context ().add_class ("flat");
 		tag_button.clicked.connect (() => {
 			m_popover = true;
 			var pop = new TagPopover (tag_button);
@@ -47,10 +47,10 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		m_header = new ColumnViewHeader ();
 
 		var print_button = new Gtk.Button ();
-		print_button.image = new Gtk.Image.from_icon_name ("printer", Gtk.IconSize.LARGE_TOOLBAR);
+		print_button.image = new Gtk.Image.from_icon_name ("printer");
 		print_button.set_focus_on_click (false);
 		print_button.set_tooltip_text (_("Print article"));
-		print_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+		print_button.get_style_context ().add_class ("flat");
 		print_button.clicked.connect (() => {
 			ColumnView.get_default ().print ();
 		});
@@ -74,13 +74,13 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		});
 
 		var shortcut_button = new Gtk.Button ();
-		shortcut_button.image = new Gtk.Image.from_icon_name("preferences-desktop-keyboard", Gtk.IconSize.LARGE_TOOLBAR);
+		shortcut_button.image = new Gtk.Image.from_icon_name("preferences-desktop-keyboard");
 		shortcut_button.set_tooltip_text (_("Menu"));
 		shortcut_button.clicked.connect (() => {
 			new Shortcuts ();
 		});
 
-		var restore_button = new Gtk.Button.from_icon_name ("view-restore", Gtk.IconSize.SMALL_TOOLBAR);
+		var restore_button = new Gtk.Button.from_icon_name ("view-restore");
 		restore_button.clicked.connect (() => {
 			ColumnView.get_default ().showPane ();
 			ColumnView.get_default ().leaveFullscreenArticle ();
@@ -106,7 +106,6 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		this.no_show_all = true;
 		this.enter_notify_event.connect ((event) => {
 			m_revealer.set_transition_duration (300);
-			m_revealer.show_all ();
 			m_revealer.set_reveal_child (true);
 			m_hover = true;
 			removeTimeout ();

@@ -71,7 +71,6 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		// this.set_titlebar (m_simpleHeader);
 		this.set_title ("Communique");
 		this.set_default_size (Settings.state ().get_int ("window-width"), Settings.state ().get_int ("window-height"));
-		this.show_all ();
 
 		Logger.debug ("MainWindow: determining state");
 		if (FeedReaderBackend.get_default ().isOnline ()) {
@@ -236,7 +235,7 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 		m_error_bar.set_show_close_button (true);
 
 		m_ignore_tls_errors = m_error_bar.add_button ("Ignore", Gtk.ResponseType.APPLY);
-		m_ignore_tls_errors.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+		m_ignore_tls_errors.get_style_context ().add_class ("destructive-action");
 		m_ignore_tls_errors.set_tooltip_text (_("Ignore all TLS errors from now on"));
 		m_ignore_tls_errors.set_visible (false);
 
@@ -306,7 +305,6 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 
 	public void setupResetPage () {
 		var reset = new ResetPage ();
-		reset.show_all ();
 		reset.reset.connect  ( () => {
 			showLogin  (Gtk.StackTransitionType.SLIDE_LEFT);
 		});
@@ -563,7 +561,6 @@ public class FeedReader.MainWindow : Gtk.ApplicationWindow {
 	public InAppNotification showNotification (string message, string buttonText = "Undo") {
 		var notification = new InAppNotification (message, _ ("Undo"));
 		m_overlay.add_overlay (notification);
-		this.show_all ();
 		return notification;
 	}
 }

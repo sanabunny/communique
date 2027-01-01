@@ -43,7 +43,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		m_pane.set_position (Settings.state ().get_int ("feed-row-width"));
 		m_pane.pack1 (feedListBox, false, false);
 
-		var all_icon = new Gtk.Image.from_icon_name ("view-list-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+		var all_icon = new Gtk.Image.from_icon_name ("view-list-symbolic");
 		all_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
 
 		var all_grid = new Gtk.Grid () {
@@ -53,7 +53,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 		all_grid.add (all_icon);
 		all_grid.add (new Gtk.Label ("All"));
 
-		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic");
 		unread_icon.get_style_context ().add_class (Granite.STYLE_CLASS_ACCENT);
 
 		var unread_grid = new Gtk.Grid () {
@@ -67,7 +67,7 @@ public class FeedReader.ColumnView : Gtk.Paned {
 			orientation = Gtk.Orientation.VERTICAL,
 			halign = Gtk.Align.CENTER
 		};
-		starred_grid.add (new Gtk.Image.from_icon_name ("starred-symbolic", Gtk.IconSize.LARGE_TOOLBAR));
+		starred_grid.add (new Gtk.Image.from_icon_name ("starred-symbolic"));
 		starred_grid.add (new Gtk.Label ("Starred"));
 
 		m_mode_button = new ModeButton();

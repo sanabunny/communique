@@ -44,7 +44,6 @@ public class FeedReader.ColorPopover : Gtk.Popover {
 			}
 		}
 
-		m_grid.show_all ();
 		this.add (m_grid);
 		this.set_modal (true);
 		this.set_relative_to (widget);

@@ -136,7 +136,7 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		m_revealer.add(frame);
 		//---------------------------------------------------------------------
 
-		var logo = new Gtk.Image.from_icon_name("feed-service-ttrss", Gtk.IconSize.MENU);
+		var logo = new Gtk.Image.from_icon_name("feed-service-ttrss");
 
 		var loginLabel = new Gtk.Label(_("Log in to your Tiny Tiny RSS server."));
 		loginLabel.get_style_context().add_class("h2");
@@ -146,7 +146,7 @@ public class FeedReader.ttrssInterface : FeedServerInterface {
 		var loginButton = new Gtk.Button.with_label(_("Login"));
 		loginButton.halign = Gtk.Align.END;
 		loginButton.set_size_request(80, 30);
-		loginButton.get_style_context().add_class(Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+		loginButton.get_style_context().add_class("suggested-action");
 		loginButton.clicked.connect(() => { tryLogin(); });
 
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 10);

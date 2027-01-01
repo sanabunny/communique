@@ -111,11 +111,11 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 			return true;
 		}, GLib.Priority.LOW);
 
-		m_playIcon = new Gtk.Image.from_icon_name("media-playback-start-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
-		m_pauseIcon = new Gtk.Image.from_icon_name("media-playback-pause-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
-		m_muteIcon = new Gtk.Image.from_icon_name("audio-volume-muted-symbolic", Gtk.IconSize.DND);
-		m_noiseIcon = new Gtk.Image.from_icon_name("audio-volume-high-symbolic", Gtk.IconSize.DND);
-		m_closeIcon = new Gtk.Image.from_icon_name("window-close-symbolic", Gtk.IconSize.SMALL_TOOLBAR);
+		m_playIcon = new Gtk.Image.from_icon_name("media-playback-start-symbolic");
+		m_pauseIcon = new Gtk.Image.from_icon_name("media-playback-pause-symbolic");
+		m_muteIcon = new Gtk.Image.from_icon_name("audio-volume-muted-symbolic");
+		m_noiseIcon = new Gtk.Image.from_icon_name("audio-volume-high-symbolic");
+		m_closeIcon = new Gtk.Image.from_icon_name("window-close-symbolic");
 
 		m_playButton = new Gtk.Button();
 		m_playButton.set_image(m_playIcon);
@@ -189,7 +189,6 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		}
 		this.pack_start(hBox, false, false);
 		this.valign = Gtk.Align.END;
-		this.show_all();
 	}
 
 	private void togglePause()

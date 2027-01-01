@@ -953,7 +953,7 @@ var window = new Gtk.Window();
 window.set_size_request(800, 600);
 window.destroy.connect(Gtk.main_quit);
 var header = new Gtk.HeaderBar();
-header.show_close_button = true;
+header.show_title_buttons = true;
 
 Gtk.CssProvider provider = new Gtk.CssProvider();
 provider.load_from_resource("/com/github/suzie97/communique/gtk-css/basics.css");
@@ -970,7 +970,6 @@ main_grid.attach (player, 0, 1);
 
 // window.add(player);
 // window.set_titlebar(header);
-window.show_all();
 
 Gtk.main();
 }

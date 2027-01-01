@@ -38,7 +38,6 @@ public class FeedReader.ServiceSettingsPopover : Gtk.Popover {
 		this.set_modal(true);
 		this.set_relative_to(widget);
 		this.set_position(Gtk.PositionType.BOTTOM);
-		this.show_all();
 	}
 
 }
@@ -58,7 +57,7 @@ public class FeedReader.ServiceSettingsPopoverRow : Gtk.ListBoxRow {
 		m_box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 3);
 		m_box.margin = 3;
 
-		var icon = new Gtk.Image.from_icon_name(iconName, Gtk.IconSize.DND);
+		var icon = new Gtk.Image.from_icon_name(iconName);
 
 		m_label = new Gtk.Label(serviceName);
 		m_label.set_line_wrap_mode(Pango.WrapMode.WORD);
@@ -71,7 +70,6 @@ public class FeedReader.ServiceSettingsPopoverRow : Gtk.ListBoxRow {
 		m_box.pack_start(m_label, true, true, 0);
 
 		this.add(m_box);
-		this.show_all();
 	}
 
 	public string getType()

@@ -36,7 +36,7 @@ public class FeedReader.AddFolderDialog : Gtk.Window {
         var add_folder_button = new Gtk.Button.with_label (_("Add Folder")) {
             can_default = true
         };
-        add_folder_button.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+        add_folder_button.get_style_context ().add_class ("suggested-action");
         add_folder_button.clicked.connect (() => {
             add_folder ();
         });
@@ -60,7 +60,6 @@ public class FeedReader.AddFolderDialog : Gtk.Window {
 
         add (main_grid);
 
-        show_all ();
     }
 
     private void add_folder () {
