@@ -31,32 +31,27 @@ public class FeedReader.AddFolderDialog : Gtk.Window {
             destroy ();
         });
 
-        var add_folder_button = new Gtk.Button.with_label (_("Add Folder")) {
-            can_default = true
-        };
+        var add_folder_button = new Gtk.Button.with_label (_("Add Folder"));
         add_folder_button.get_style_context ().add_class ("suggested-action");
         add_folder_button.clicked.connect (() => {
             add_folder ();
         });
 
-        var action_area = new Gtk.ButtonBox (Gtk.Orientation.HORIZONTAL) {
-            layout_style = Gtk.ButtonBoxStyle.END,
+        var action_area = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6) {
+            halign = Gtk.Align.END,
             margin_top = 12,
-            spacing = 6,
             valign = Gtk.Align.END,
             vexpand = true
         };
-        action_area.add (cancel_button);
-        action_area.add (add_folder_button);
+        action_area.append (cancel_button);
+        action_area.append (add_folder_button);
 
-        var main_grid = new Gtk.Grid () {
-            margin = 12,
-            orientation = Gtk.Orientation.VERTICAL
-        };
-        main_grid.add (entry_grid);
-        main_grid.add (action_area);
+        var main_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+        Utils.set_widget_margin (main_grid, 12);
+        main_grid.append (entry_grid);
+        main_grid.append (action_area);
 
-        add (main_grid);
+        set_child (main_grid);
 
     }
 

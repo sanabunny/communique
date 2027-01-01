@@ -34,15 +34,17 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 	private SettingsDialog () {
 		this.set_transient_for (MainWindow.get_default ());
 		this.set_modal (true);
-		this.delete_event.connect (hide_on_delete);
+		this.close_request.connect (() => {
+			this.set_visible (false);
+			return true;
+		});
 		resizable = false;
 
 		m_headerbar = new Gtk.HeaderBar ();
 		set_titlebar (m_headerbar);
 
-		m_stack = new Gtk.Stack () {
-			margin = 12
-		};
+		m_stack = new Gtk.Stack ();
+		Utils.set_widget_margin (m_stack, 12);
 		m_stack.set_transition_duration (50);
 		m_stack.set_transition_type (Gtk.StackTransitionType.CROSSFADE);
 		m_stack.set_halign (Gtk.Align.FILL);
@@ -55,12 +57,12 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		};
 		switcher.set_stack (m_stack);
 
-		m_headerbar.set_custom_title (switcher);
+		m_headerbar.set_title_widget (switcher);
 
 		var close_button = (Gtk.Button) add_button (_("Close"), Gtk.ResponseType.CLOSE);
 		close_button.clicked.connect (() => {
-	        hide_on_delete ();
-	    });
+			this.set_visible (false);
+		});
 
 	    get_content_area ().append (m_stack);
 	}
@@ -161,10 +163,9 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 		grid.attach (overlay, 0, 0);
 		grid.attach (action_bar, 0, 1);
 
-		var frame = new Gtk.Frame (null) {
-			margin = 6
-		};
-		frame.add (grid);
+		var frame = new Gtk.Frame (null);
+		Utils.set_widget_margin (frame, 6);
+		frame.set_child (grid);
 
 		return frame;
 	}
@@ -200,17 +201,17 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 			}
 		}
 
-		var addAccount = new Gtk.Button () {
-			image = new Gtk.Image.from_icon_name ("list-add-symbolic"),
-			always_show_image = true,
-			label = _("Add Account...")
-		};
+		var add_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
+		add_box.append (new Gtk.Image.from_icon_name ("list-add-symbolic"));
+		add_box.append (new Gtk.Label (_("Add Account...")));
+		var addAccount = new Gtk.Button ();
+		addAccount.set_child (add_box);
 		addAccount.get_style_context ().add_class ("flat");
 		// m_serviceList.add (addAccount);
 		action_bar.pack_start (addAccount);
 
 		addAccount.clicked.connect ( () => {
-			children = m_serviceList.get_children ();
+			children = Utils.get_widget_children (m_serviceList);
 			foreach (Gtk.Widget row in children)
 			{
 				var tmpRow = row as ServiceSetup;
@@ -427,9 +428,8 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 				font = current_font.get_string ();
 			}
 			use_size = false;
-			show_size = true;
 			font_set.connect (() => {
-				var new_font = new Variant.string (this.get_font_name ());
+				var new_font = new Variant.string (this.get_font ());
 				settings.set_value (key, new Variant.maybe (VariantType.STRING, new_font));
 				font_changed ();
 			});

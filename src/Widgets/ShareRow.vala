@@ -44,7 +44,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 			grid.attach (service_label, 1, 0);
 			grid.attach (username_label, 1, 1);
 
-			add (grid);
+			set_child (grid);
 		} else if (type == "wallabag") {
 			service_name = "Wallabag";
 			var service_label = new Gtk.Label (service_name) {
@@ -64,7 +64,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 			grid.attach (service_label, 1, 0);
 			grid.attach (username_label, 1, 1);
 
-			add (grid);
+			set_child (grid);
 		} else if (type == "mail") {
 			service_name = "Send via email";
 			var service_label = new Gtk.Label (service_name) {
@@ -80,7 +80,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 			grid.attach (icon, 0, 0);
 			grid.attach (service_label, 1, 0);
 
-			add (grid);
+			set_child (grid);
 		} else if (type == "browser") {
 			service_name = "Open in Browser";
 			var service_label = new Gtk.Label (service_name) {
@@ -96,7 +96,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 			grid.attach (icon, 0, 0);
 			grid.attach (service_label, 1, 0);
 
-			add (grid);
+			set_child (grid);
 		}
 		// } else if (type == "twitter") {
 		// 	service_name = "Twitter";
@@ -119,7 +119,7 @@ public class FeedReader.ShareRow : Gtk.Button {
 	}
 
 	class 	construct {
-		set_css_name (Gtk.STYLE_CLASS_MENUITEM);
+		set_css_name ("menuitem");
 	}
 
 	public string getID () {

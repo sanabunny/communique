@@ -34,7 +34,7 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 		m_box.append (m_addStack);
 		m_box.append (m_removeButton);
-		this.add (m_box);
+		this.pack_start (m_box);
 
 		if (!FeedReaderBackend.get_default ().supportFeedManipulation ()) {
 			m_addButton.set_sensitive (false);
@@ -74,20 +74,22 @@ public class FeedReader.FeedListFooter : Gtk.ActionBar {
 		var label = new Gtk.Label (errmsg);
 		Utils.set_widget_margin (label, 20);
 
-		var pop = new Gtk.Popover (m_addStack);
-		pop.add (label);
+		var pop = new Gtk.Popover ();
+		pop.set_parent (m_addStack);
+		pop.set_child (label);
+		pop.popup ();
 	}
 }
 
 
 public class FeedReader.AddButton : Gtk.Grid {
 	public AddButton () {
-		var add_feed_button = new Gtk.ModelButton () {
-		    text = _("Add Feed...")
+		var add_feed_button = new Gtk.Button.with_label (_("Add Feed...")) {
+			has_frame = false
 		};
 
-		var add_folder_button = new Gtk.ModelButton () {
-		    text = _("Add Folder...")
+		var add_folder_button = new Gtk.Button.with_label (_("Add Folder...")) {
+			has_frame = false
 		};
 
 		var add_grid = new Gtk.Grid () {
@@ -98,26 +100,30 @@ public class FeedReader.AddButton : Gtk.Grid {
 		add_grid.attach (add_feed_button, 0, 0);
 		add_grid.attach (add_folder_button, 0, 1);
 
-		var add_popover = new Gtk.Popover (null);
-		add_popover.add (add_grid);
+		var add_popover = new Gtk.Popover ();
+		add_popover.set_child (add_grid);
+
+		var btn_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
+		btn_box.append (new Gtk.Image.from_icon_name ("list-add-symbolic"));
+		btn_box.append (new Gtk.Label (_("Add Feed or Folder...")));
 
 		var add_button = new Gtk.MenuButton () {
-			image = new Gtk.Image.from_icon_name ("list-add-symbolic"),
-			always_show_image = true,
-			label = _("Add Feed or Folder..."),
+			child = btn_box,
 			popover = add_popover
 		};
 		add_button.get_style_context ().add_class ("flat");
 
 		add_feed_button.clicked.connect (() => {
-            new AddFeedDialog ();
+			add_popover.popdown ();
+			new AddFeedDialog ();
 		});
 
-        add_folder_button.clicked.connect (() => {
-            new AddFolderDialog ();
-        });
+		add_folder_button.clicked.connect (() => {
+			add_popover.popdown ();
+			new AddFolderDialog ();
+		});
 
-		add (add_button);
+		attach (add_button, 0, 0);
 	}
 }
 
@@ -126,7 +132,7 @@ public class FeedReader.RemoveButton : Gtk.Button {
 	private string m_id;
 
 	public RemoveButton () {
-		image = new Gtk.Image.from_icon_name ("list-remove-symbolic");
+		set_child (new Gtk.Image.from_icon_name ("list-remove-symbolic"));
 		clicked.connect (onClick);
 		set_tooltip_text (_("Remove feed or category"));
 	}

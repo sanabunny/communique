@@ -9,7 +9,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 	private Gtk.Image m_logo;
 	private Gtk.Label m_label;
 	private Gtk.Label m_offline;
-	private Gtk.Grid m_box;
+	private Gtk.Box m_box;
 
 	public ServiceInfo () {
 		m_logo = new Gtk.Image.from_file ("");
@@ -32,15 +32,14 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 		};
 		m_offline.get_style_context ().add_class ("osd");
 
-		m_box = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		m_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			hexpand = true,
 			halign = Gtk.Align.CENTER,
 			valign = Gtk.Align.CENTER
 		};
-		m_box.add (m_logo);
-		m_box.add (m_label);
-		m_box.add (m_offline);
+		m_box.append (m_logo);
+		m_box.append (m_label);
+		m_box.append (m_offline);
 		m_box.margin_top = 20;
 		m_box.margin_bottom = 5;
 
@@ -50,7 +49,7 @@ public class FeedReader.ServiceInfo : Gtk.Overlay {
 		m_stack.add_named (m_box, "info");
 		m_stack.add_named (m_spinner, "spinner");
 		m_stack.get_style_context ().add_class ("sidebar");
-		this.add (m_stack);
+		this.set_child (m_stack);
 	}
 
 	public void refresh () {

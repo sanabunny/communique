@@ -73,16 +73,6 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		setTransition (Gtk.StackTransitionType.CROSSFADE, m_animationDuration);
 		m_stack.set_size_request (450, 0);
 
-		this.size_allocate.connect ((allocation) => {
-			if (allocation.width != m_width
-			|| allocation.height != m_height) {
-				m_width = allocation.width;
-				m_height = allocation.height;
-				Logger.debug ("ArticleView: size changed");
-				setBackgroundColor ();
-			}
-		});
-
 		m_fsHead = new FullscreenHeader ();
 
 		m_progress = new ArticleViewLoadProgress ();
@@ -113,7 +103,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		m_videoOverlay = new Gtk.Overlay ();
 		m_videoOverlay.set_child (nextOverlay);
 
-		this.add (m_videoOverlay);
+		this.set_child (m_videoOverlay);
 		this.add_overlay (m_UrlOverlay);
 
 		Gtk.Settings.get_default ().notify["gtk-theme-name"].connect (() => {
@@ -128,13 +118,10 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 	private WebKit.WebView getNewView () {
 		bool smoothScroll = Settings.tweaks ().get_boolean ("smooth-scrolling");
 		var settings = new WebKit.Settings ();
-		settings.set_enable_accelerated_2d_canvas (true);
 		settings.set_enable_html5_database (false);
 		settings.set_enable_html5_local_storage (false);
-		settings.set_enable_java (false);
 		settings.set_enable_media_stream (false);
 		settings.set_enable_page_cache (false);
-		settings.set_enable_plugins (false);
 		settings.set_enable_smooth_scrolling (smoothScroll);
 		settings.set_enable_javascript (Settings.tweaks ().get_boolean ("allow-javascript"));
 		settings.set_javascript_can_access_clipboard (false);
@@ -360,7 +347,7 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 				Logger.debug (@"ArticleView: open external url: $url");
 				try
 				{
-					Gtk.show_uri (Gdk.Screen.get_default (), url, Gdk.CURRENT_TIME);
+					Gtk.show_uri (MainWindow.get_default (), url, Gdk.CURRENT_TIME);
 				}
 				catch (GLib.Error e)
 				{
@@ -415,10 +402,10 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		}
 
 		m_busy = true;
-		m_currentView.run_javascript.begin ("window.scrollTo (0,%i);".printf (pos), null, (obj, res) => {
+		m_currentView.evaluate_javascript.begin ("window.scrollTo (0,%i);".printf (pos), -1, null, null, null, (obj, res) => {
 			try
 			{
-				m_currentView.run_javascript.end (res);
+				m_currentView.evaluate_javascript.end (res);
 			}
 			catch (GLib.Error e)
 			{
@@ -450,10 +437,10 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		var loop = new MainLoop ();
 
 		m_busy = true;
-		m_currentView.run_javascript.begin (javascript, null, (obj, res) => {
+		m_currentView.evaluate_javascript.begin (javascript, -1, null, null, null, (obj, res) => {
 			try
 			{
-				m_currentView.run_javascript.end (res);
+				m_currentView.evaluate_javascript.end (res);
 			}
 			catch (GLib.Error e)
 			{
@@ -485,10 +472,10 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		var loop = new MainLoop ();
 
 		m_busy = true;
-		m_currentView.run_javascript.begin ("document.title = window.scrollY;", null, (obj, res) => {
+		m_currentView.evaluate_javascript.begin ("document.title = window.scrollY;", -1, null, null, null, (obj, res) => {
 			try
 			{
-				m_currentView.run_javascript.end (res);
+				m_currentView.evaluate_javascript.end (res);
 			}
 			catch (GLib.Error e)
 			{
@@ -929,20 +916,17 @@ public class FeedReader.ArticleView : Gtk.Overlay {
 		if (type == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION)
 		{
 			var des = (WebKit.NavigationPolicyDecision)decision;
-			if (des.frame_name == "_blank")
+			string url = des.get_navigation_action ().get_request ().get_uri ();
+			Logger.debug (@"ArticleView: open $url in browser");
+			try
 			{
-				string url = des.get_navigation_action ().get_request ().get_uri ();
-				Logger.debug (@"ArticleView: open $url in browser");
-				try
-				{
-					Gtk.show_uri (MainWindow.get_default (), url, Gdk.CURRENT_TIME);
-				}
-				catch (GLib.Error e)
-				{
-					Logger.debug ("could not open the link in an external browser: %s".printf (e.message));
-				}
-				return true;
+				Gtk.show_uri (MainWindow.get_default (), url, Gdk.CURRENT_TIME);
 			}
+			catch (GLib.Error e)
+			{
+				Logger.debug ("could not open the link in an external browser: %s".printf (e.message));
+			}
+			return true;
 		}
 
 		return false;

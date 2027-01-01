@@ -34,10 +34,11 @@ public class FeedReader.ServiceSettingsPopover : Gtk.Popover {
 			list.append(row);
 		}
 
-		this.add(list);
-		this.set_modal(true);
-		this.set_relative_to(widget);
-		this.set_position(Gtk.PositionType.BOTTOM);
+		this.set_child (list);
+		this.autohide = true;
+		this.set_parent (widget);
+		this.set_position (Gtk.PositionType.BOTTOM);
+		this.popup ();
 	}
 
 }
@@ -70,7 +71,7 @@ public class FeedReader.ServiceSettingsPopoverRow : Gtk.ListBoxRow {
 		m_box.append (icon);
 		m_box.append (m_label);
 
-		this.add(m_box);
+		this.set_child (m_box);
 	}
 
 	public string getType()

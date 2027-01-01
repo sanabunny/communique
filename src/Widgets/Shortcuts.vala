@@ -63,22 +63,20 @@ public class FeedReader.Shortcuts : Gtk.Window {
         column_end.attach (new ShortcutLabel ("Ctrl"), 1, 15);
         column_end.attach (new ShortcutLabel ("Q"), 2, 15);
 
-        var column_grid = new Gtk.Grid () {
-            column_spacing = 48,
-            margin = 36,
-            margin_top = 12
-        };
-        column_grid.add (column_start);
-        column_grid.add (new Gtk.Separator (Gtk.Orientation.VERTICAL));
-        column_grid.add (column_end);
+        var column_grid = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 48);
+        Utils.set_widget_margin (column_grid, 36);
+        column_grid.margin_top = 12;
+        column_grid.append (column_start);
+        column_grid.append (new Gtk.Separator (Gtk.Orientation.VERTICAL));
+        column_grid.append (column_end);
 
+        this.title = _("Shortcuts");
         var headerbar = new Gtk.HeaderBar () {
             decoration_layout = "close:",
-            show_title_buttons = true,
-            title = _("Shortcuts")
+            show_title_buttons = true
         };
         headerbar.get_style_context ().add_class ("flat");
-        headerbar.get_style_context ().add_class (Gtk.STYLE_CLASS_TITLEBAR);
+        headerbar.get_style_context ().add_class ("titlebar");
         headerbar.get_style_context ().add_class ("default-decoration");
 
         var main_grid = new Gtk.Grid ();
@@ -86,7 +84,7 @@ public class FeedReader.Shortcuts : Gtk.Window {
         main_grid.attach (headerbar, 0, 1);
         main_grid.attach (column_grid, 0, 2);
 
-        add (main_grid);
+        set_child (main_grid);
 
     }
 

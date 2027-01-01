@@ -34,7 +34,6 @@ namespace FeedReader {
 			public Item (int index) {
 				Object (index: index);
 				can_focus = false;
-				add_events (Gdk.EventMask.SCROLL_MASK);
 			}
 		}
 
@@ -103,7 +102,7 @@ namespace FeedReader {
 		* @return index of appended item
 		*/
 		public int append_icon (string icon_name, Gtk.IconSize size, string tooltip = "") {
-			return append (new Gtk.Image.from_icon_name (icon_name, size), tooltip);
+			return append (new Gtk.Image.from_icon_name (icon_name), tooltip);
 		}
 
 		/**
@@ -123,16 +122,15 @@ namespace FeedReader {
 			var scroll_ctrl = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.BOTH_AXES);
 			scroll_ctrl.scroll.connect ((dx, dy) => on_scroll_event (dx, dy));
 			item.add_controller (scroll_ctrl);
-			item.add (w);
+			item.set_child (w);
 
-			item.button_press_event.connect (() => {
+			item.clicked.connect (() => {
 				set_active (item.index);
-				return true;
 			});
 
 			item_map[index] = item;
 
-			add (item);
+			base.append (item);
 
 			mode_added (index, w);
 
@@ -191,7 +189,6 @@ namespace FeedReader {
 
 			if (item != null) {
 				assert (item.index == index);
-				item.no_show_all = !val;
 				item.visible = val;
 			}
 		}
@@ -217,7 +214,7 @@ namespace FeedReader {
 		* Clears all children
 		*/
 		public void clear_children () {
-			foreach (weak Gtk.Widget button in get_children ()) {
+			foreach (weak Gtk.Widget button in Utils.get_widget_children (this)) {
 				button.hide ();
 				if (button.get_parent () != null) {
 					base.remove (button);
@@ -243,7 +240,7 @@ namespace FeedReader {
 			// Try to find a valid item, since there could be invisible items in
 			// the middle and those shouldn't be selected. We use the children list
 			// instead of item_map because order matters here.
-			var children = get_children ();
+			var children = Utils.get_widget_children (this);
 			uint n_children = children.length ();
 
 			var selected_item = item_map[selected];

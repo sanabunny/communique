@@ -906,9 +906,8 @@ try
 		Gtk.ResponseType.CANCEL,
 		_("Save"),
 	Gtk.ResponseType.ACCEPT);
-	save_dialog.set_do_overwrite_confirmation(true);
 	save_dialog.set_modal(true);
-	save_dialog.set_current_folder(GLib.Environment.get_user_data_dir());
+	save_dialog.set_current_folder(File.new_for_path(GLib.Environment.get_user_data_dir()));
 	save_dialog.set_current_name(articleName + map.get(mimeType));
 	save_dialog.set_filter(filter);
 	save_dialog.response.connect((dialog, response_id) => {
@@ -945,13 +944,17 @@ catch(GLib.Error e)
 
 public static void playMedia(string[] args, string url)
 {
-Gtk.init(ref args);
+Gtk.init();
 Gst.init(ref args);
 Logger.init(true);
 
+var loop = new MainLoop();
 var window = new Gtk.Window();
 window.set_size_request(800, 600);
-window.destroy.connect(Gtk.main_quit);
+window.close_request.connect(() => {
+	loop.quit();
+	return false;
+});
 var header = new Gtk.HeaderBar();
 header.show_title_buttons = true;
 
@@ -965,12 +968,10 @@ var player = new FeedReader.MediaPlayer(url);
 var main_grid = new Gtk.Grid ();
 main_grid.attach (header, 0, 0);
 main_grid.attach (player, 0, 1);
-// main_grid.show_all ();
+window.set_child(main_grid);
+window.present();
 
-// window.add(player);
-// window.set_titlebar(header);
-
-Gtk.main();
+loop.run();
 }
 
 public static GLib.List<weak Gtk.Widget> get_widget_children (Gtk.Widget widget) {
@@ -991,13 +992,13 @@ public static void set_widget_margin (Gtk.Widget widget, int margin) {
 public static Gtk.Image checkIcon(string name, string fallback, Gtk.IconSize size)
 {
 Gtk.Image icon = null;
-if(Gtk.IconTheme.get_default().lookup_icon(name, 0, Gtk.IconLookupFlags.FORCE_SVG) != null)
+if(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon(name))
 {
-	icon = new Gtk.Image.from_icon_name(name, size);
+	icon = new Gtk.Image.from_icon_name(name);
 }
 else
 {
-	icon = new Gtk.Image.from_icon_name(fallback, size);
+	icon = new Gtk.Image.from_icon_name(fallback);
 }
 
 return icon;

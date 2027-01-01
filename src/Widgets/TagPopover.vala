@@ -69,7 +69,7 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		tag_label.yalign = 0.5f;
 		m_viewport = new Gtk.Viewport(null, null);
 		m_viewport.get_style_context().add_class("servicebox");
-		m_viewport.add(m_list);
+		m_viewport.set_child (m_list);
 		m_viewport.margin_bottom = 10;
 		var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
 		box.append (tag_label);
@@ -84,9 +84,10 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		m_box.append (m_stack);
 		m_box.append (m_entry);
 
-		this.add(m_box);
-		this.set_relative_to(widget);
-		this.set_position(Gtk.PositionType.BOTTOM);
+		this.set_child (m_box);
+		this.set_parent (widget);
+		this.set_position (Gtk.PositionType.BOTTOM);
+		this.popup ();
 
 		if(m_tags.size == 0)
 		{
@@ -148,7 +149,7 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		m_entry.margin_top = 0;
 		m_entry.set_placeholder_text(_("add Tag"));
 		m_entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "edit-clear-symbolic");
-		m_entry.icon_press.connect((pos, event) => {
+		m_entry.icon_press.connect((pos) => {
 			if(pos == Gtk.EntryIconPosition.SECONDARY)
 			{
 				m_entry.set_text("");

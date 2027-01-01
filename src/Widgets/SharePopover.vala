@@ -15,54 +15,51 @@
 
 public class FeedReader.SharePopover : Gtk.Popover {
 
-	private Gtk.Grid main_grid;
+	private Gtk.Box main_grid;
 	private Gtk.Stack m_stack;
 	public signal void startShare ();
 	public signal void shareDone ();
 
 	public SharePopover (Gtk.Widget widget) {
-		main_grid = new Gtk.Grid () {
-			orientation = Gtk.Orientation.VERTICAL,
+		main_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
 			margin_top = 3,
 			margin_bottom = 3
 		};
 		refreshList ();
 		m_stack = new Gtk.Stack ();
 		m_stack.set_transition_type (Gtk.StackTransitionType.SLIDE_LEFT_RIGHT);
-		m_stack.add (main_grid);
+		m_stack.add_child (main_grid);
 
-		this.add (m_stack);
-		this.set_modal (true);
-		this.set_relative_to (widget);
+		this.set_child (m_stack);
+		this.autohide = true;
+		this.set_parent (widget);
 		this.set_position (Gtk.PositionType.BOTTOM);
+		this.popup ();
 	}
 
 	public void refreshList () {
-		var children = main_grid.get_children ();
+		var children = Utils.get_widget_children (main_grid);
 
 		foreach (Gtk.Widget row in children) {
 			main_grid.remove (row);
-			row.destroy ();
 		}
 
 		var list = Share.get_default ().getAccounts ();
 
 		foreach (var account in list) {
 			var share_button = new ShareRow (account.getType (), account.getID (), account.getUsername (), account.getIconName ());
-			main_grid.add (share_button);
+			main_grid.append (share_button);
 			share_button.clicked.connect (clicked);
 		}
 
-		var add_button = new Gtk.ModelButton () {
-			text = _("Add Accounts...")
+		var add_button = new Gtk.Button.with_label (_("Add Accounts...")) {
+			has_frame = false
 		};
 
-		add_button.button_release_event.connect (() => {
+		add_button.clicked.connect (() => {
 			SettingsDialog.get_default ().showDialog ("service");
 			Logger.debug ("SharePopover: open Settings");
-			this.hide ();
-
-			return Gdk.EVENT_STOP;
+			this.popdown ();
 		});
 
 		var separator = new Gtk.Separator (Gtk.Orientation.HORIZONTAL) {
@@ -70,9 +67,9 @@ public class FeedReader.SharePopover : Gtk.Popover {
 			margin_bottom = 3
 		};
 
-		main_grid.add (separator);
+		main_grid.append (separator);
 
-		main_grid.add (add_button);
+		main_grid.append (add_button);
 
 		// main_grid.add (add_button);
 	}
@@ -88,7 +85,7 @@ public class FeedReader.SharePopover : Gtk.Popover {
 			if (widget == null) {
 				shareURL (id, selectedArticle.getURL ());
 			} else {
-				m_stack.add (widget);
+				m_stack.add_child (widget);
 				m_stack.set_visible_child (widget);
 				widget.share.connect_after ( () => {
 					shareURL (id, selectedArticle.getURL ());

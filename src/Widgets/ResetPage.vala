@@ -26,9 +26,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 
 		transient_for = MainWindow.get_default ();
 
-		var headerbar = new Gtk.HeaderBar () {
-			has_subtitle = false
-		};
+		var headerbar = new Gtk.HeaderBar ();
 		headerbar.get_style_context ().add_class ("default-decoration");
 		headerbar.show ();
 
@@ -39,8 +37,6 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		m_reset = false;
 
 		deletable = false;
-		skip_taskbar_hint = true;
-		window_position = Gtk.WindowPosition.CENTER_ON_PARENT;
 
 		var image = new Gtk.Image.from_icon_name ("dialog-warning");
 
@@ -58,7 +54,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 		overlay.add_overlay (badge);
 
 		var primary_label = new Gtk.Label (_("Are you sure you want to change your account?"));
-	    primary_label.get_style_context ().add_class (Granite.STYLE_CLASS_PRIMARY_LABEL);
+	    primary_label.get_style_context ().add_class ("title-2");
         primary_label.selectable = true;
         primary_label.max_width_chars = 50;
         primary_label.wrap = true;
@@ -110,7 +106,7 @@ public class FeedReader.ResetPage : Gtk.Dialog {
 			FeedReaderBackend.get_default ().cancelSync ();
 
 			while (Settings.state ().get_boolean("currently-updating")) {
-				Gtk.main_iteration ();
+				GLib.MainContext.default ().iteration (true);
 			}
 
 			if (!m_reset) {
