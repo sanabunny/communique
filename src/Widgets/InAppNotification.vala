@@ -70,7 +70,7 @@ public class FeedReader.InAppNotification : Gtk.Revealer {
 		this.halign = Gtk.Align.CENTER;
 		this.transition_type = Gtk.RevealerTransitionType.SLIDE_DOWN;
 		this.reveal_child = true;
-		this.add(m_box);
+		this.set_child(m_box);
 
 		if(timeout > 0)
 		{

@@ -140,14 +140,14 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 
 		var favicon = FavIcon.for_feed (m_feed);
 		favicon.get_surface.begin ( (obj, res) => {
-			var surface = favicon.get_surface.end (res);
-			if (surface != null) {
-				icon.surface = surface;
+			var texture = favicon.get_surface.end (res);
+			if (texture != null) {
+				icon.set_from_paintable (texture);
 				m_icon.get_style_context ().remove_class ("fr-sidebar-symbolic");
 			}
 		});
-		ulong handler_id = favicon.surface_changed.connect ((feed, surface) => {
-			icon.surface = surface;
+		ulong handler_id = favicon.surface_changed.connect ((feed, texture) => {
+			icon.set_from_paintable (texture);
 			icon.get_style_context ().remove_class ("fr-sidebar-symbolic");
 		});
 		icon.destroy.connect (() => {

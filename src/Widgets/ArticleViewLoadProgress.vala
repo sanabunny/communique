@@ -25,8 +25,8 @@ public class FeedReader.ArticleViewLoadProgress : Gtk.Revealer {
 		this.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
 		this.set_transition_duration(100);
 		this.valign = Gtk.Align.START;
-		this.no_show_all = true;
-		this.add(m_progress);
+		this.hide();
+		this.set_child(m_progress);
 	}
 
 	public void setPercentage(uint percentage)

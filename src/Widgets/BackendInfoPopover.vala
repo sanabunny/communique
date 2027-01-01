@@ -110,11 +110,11 @@ public class FeedReader.BackendInfoPopover : Gtk.Popover {
 		nameLabel.xalign = 0.0f;
 		nameLabel.yalign = 0.5f;
 
-		var eventbox = new Gtk.EventBox();
-		eventbox.set_events(Gdk.EventMask.BUTTON_PRESS_MASK);
-
-		eventbox.button_press_event.connect(websiteClicked);
-		eventbox.add(getIcon("feed-website-symbolic", m_info.website));
+		var eventbox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 0);
+		var web_click = new Gtk.GestureClick();
+		web_click.pressed.connect((n_press, x, y) => { websiteClicked(); });
+		eventbox.add_controller(web_click);
+		eventbox.append(getIcon("feed-website-symbolic", m_info.website));
 		var nameBox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, space);
 		nameBox.append (nameLabel);
 		nameBox.append (eventbox);

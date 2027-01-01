@@ -43,9 +43,9 @@ public class FeedReader.SettingFont : FeedReader.Setting {
 		}
 
 		font_button.set_use_size (false);
-		font_button.set_show_size (true);
+		// show_size removed in GTK4
 		font_button.font_set.connect ( () => {
-			var new_font = new Variant.string (font_button.get_font_name ());
+			var new_font = new Variant.string (font_button.get_font ());
 			settings.set_value (key, new Variant.maybe (VariantType.STRING, new_font));
 		});
 

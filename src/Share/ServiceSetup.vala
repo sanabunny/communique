@@ -114,7 +114,7 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_revealer.set_child(m_seperator_box);
 		m_revealer.set_reveal_child(false);
 
-		this.add(m_revealer);
+		this.set_child(m_revealer);
 
 		if(m_isLoggedIN)
 		{

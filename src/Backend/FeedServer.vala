@@ -103,7 +103,7 @@ public class FeedReader.FeedServer : GLib.Object {
 		}
 
 		// have to readd this path, otherwise new icons won't show up
-		Gtk.IconTheme.get_default().add_resource_path("/com/github/suzie97/communique/icons");
+		Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_resource_path("/com/github/suzie97/communique/icons");
 	}
 
 	private void LoadPlugin(string pluginID)

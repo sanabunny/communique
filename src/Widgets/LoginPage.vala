@@ -56,7 +56,7 @@ public class FeedReader.LoginPage : Gtk.Stack {
 		scroll.set_size_request (450, 0);
 		scroll.set_halign (Gtk.Align.CENTER);
 		scroll.get_style_context ().add_class ("frame");
-		scroll.add (m_accountList);
+		scroll.set_child (m_accountList);
 
 		m_layout.append (welcomeText);
 		m_layout.append (welcomeText2);

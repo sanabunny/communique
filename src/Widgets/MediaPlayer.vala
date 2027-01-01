@@ -79,7 +79,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_videoWidget.margin_start = m_margin;
 		m_videoWidget.margin_end = m_margin;
 		m_videoWidget.margin_top = m_margin;
-		m_videoWidget.size_allocate.connect(onAllocation);
+		// size_allocate removed in GTK4
 
 		m_player = Gst.ElementFactory.make("playbin", "player");
 		m_player["video_sink"] = gtksink;
@@ -174,7 +174,7 @@ public class FeedReader.MediaPlayer : Gtk.Box {
 		m_bufferLabel.valign = Gtk.Align.CENTER;
 		m_bufferLabel.halign = Gtk.Align.CENTER;
 		m_bufferLabel.set_size_request(48, 48);
-		m_bufferLabel.no_show_all = true;
+		m_bufferLabel.hide();
 
 		var bufferOverlay = new Gtk.Overlay();
 		bufferOverlay.set_child(m_videoWidget);

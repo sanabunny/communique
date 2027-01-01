@@ -26,7 +26,7 @@ public class FeedReader.InfoBar : Gtk.Revealer {
 
 		var bar = new Gtk.InfoBar();
 		bar.valign = Gtk.Align.START;
-		bar.get_content_area().add(m_Label);
+		bar.add_child(m_Label);
 		bar.set_message_type(Gtk.MessageType.WARNING);
 		bar.set_show_close_button(true);
 		bar.response.connect((response_id) => {
@@ -39,7 +39,7 @@ public class FeedReader.InfoBar : Gtk.Revealer {
 		this.set_transition_duration(200);
 		this.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
 		this.valign = Gtk.Align.START;
-		this.add(bar);
+		this.set_child(bar);
 	}
 
 	public void reveal()

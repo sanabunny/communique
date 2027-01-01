@@ -242,7 +242,7 @@ public class FeedReader.ArticleListScroll : Gtk.ScrolledWindow {
 	{
 		var rowHeight = row.get_allocated_height();
 		var scrollHeight = this.get_allocated_height();
-		int x, y = 0;
+		double x = 0, y = 0;
 
 		row.translate_coordinates(this, 0, 0, out x, out y);
 

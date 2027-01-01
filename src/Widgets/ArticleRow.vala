@@ -264,13 +264,13 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		Feed? feed = DataBase.readOnly ().read_feed (m_article.getFeedID ());
 		var favicon = FavIcon.for_feed (feed);
 		favicon.get_surface.begin ( (obj, res) => {
-			var surface = favicon.get_surface.end (res);
-			if (surface != null) {
-				icon.surface = surface;
+			var texture = favicon.get_surface.end (res);
+			if (texture != null) {
+				icon.set_from_paintable (texture);
 			}
 		});
-		ulong handler_id = favicon.surface_changed.connect ( (feed, surface) => {
-			icon.surface = surface;
+		ulong handler_id = favicon.surface_changed.connect ( (feed, texture) => {
+			icon.set_from_paintable (texture);
 		});
 		icon.destroy.connect ( () => {
 			favicon.disconnect (handler_id);

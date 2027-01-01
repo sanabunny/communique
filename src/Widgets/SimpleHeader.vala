@@ -21,7 +21,7 @@ public class FeedReader.SimpleHeader : Gtk.HeaderBar {
 	public SimpleHeader () {
 		m_backButton = new Gtk.Button.with_label (_("Back"));
 		m_backButton.get_style_context ().add_class (Granite.STYLE_CLASS_BACK_BUTTON);
-		m_backButton.no_show_all = true;
+		m_backButton.hide ();
 		m_backButton.clicked.connect (() => {
 			back ();
 		});
@@ -29,11 +29,11 @@ public class FeedReader.SimpleHeader : Gtk.HeaderBar {
 		var back_grid = new Gtk.Grid () {
 			valign = Gtk.Align.CENTER
 		};
-		back_grid.add (m_backButton);
+		back_grid.attach (m_backButton, 0, 0);
 
 		this.pack_start (back_grid);
 		this.show_title_buttons = true;
-		this.set_title ("Communique");
+		MainWindow.get_default ().set_title ("Communique");
 	}
 
 	public void showBackButton (bool show) {

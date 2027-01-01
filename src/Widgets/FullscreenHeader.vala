@@ -132,7 +132,7 @@ public class FeedReader.FullscreenHeader : Gtk.Box {
 	}
 
 	public void setTitle (string title) {
-		m_header.set_title (title);
+		m_header.setTitle (title);
 	}
 
 	public void setMarked (ArticleStatus marked) {

@@ -59,7 +59,7 @@ public class FeedReader.FavIcon : GLib.Object
 	private Gee.Promise<Gdk.Pixbuf?> m_pixbuf = null;
 	private ResourceMetadata m_metadata;
 
-	public signal void surface_changed(Feed feed, Cairo.Surface surface);
+	public signal void surface_changed(Feed feed, Gdk.Texture texture);
 
 	private FavIcon(Feed? feed)
 	{
@@ -72,15 +72,14 @@ public class FeedReader.FavIcon : GLib.Object
 		return MainWindow.get_default().get_style_context().get_scale();
 	}
 
-	private Cairo.Surface create_surface_from_pixbuf(Gdk.Pixbuf pixbuf)
+	private Gdk.Texture create_texture_from_pixbuf(Gdk.Pixbuf pixbuf)
 	requires (pixbuf.width > 0)
 	requires (pixbuf.height > 0)
-	ensures (result.status() == Cairo.Status.SUCCESS)
 	{
-		return Gdk.cairo_surface_create_from_pixbuf(pixbuf, get_scale_factor(), null);
+		return Gdk.Texture.for_pixbuf(pixbuf);
 	}
 
-	public async Cairo.Surface? get_surface()
+	public async Gdk.Texture? get_surface()
 	{
 		// This can happen if an API gives us weird data by returning an article
 		// with no feed.
@@ -103,7 +102,7 @@ public class FeedReader.FavIcon : GLib.Object
 				return null;
 			}
 
-			return create_surface_from_pixbuf(pixbuf);
+			return create_texture_from_pixbuf(pixbuf);
 		}
 		catch(Error e)
 		{
@@ -136,7 +135,7 @@ public class FeedReader.FavIcon : GLib.Object
 			m_pixbuf.set_value(pixbuf);
 			if(pixbuf != null)
 			{
-				surface_changed(m_feed, create_surface_from_pixbuf(pixbuf));
+				surface_changed(m_feed, create_texture_from_pixbuf(pixbuf));
 			}
 		}
 		catch(Error e)

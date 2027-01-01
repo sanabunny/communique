@@ -27,7 +27,7 @@ public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
 
 		var grid = new Gtk.Grid ();
 		grid.get_style_context ().add_class ("overlay-bar");
-		grid.add (m_label);
+		grid.attach (m_label, 0, 0);
 
 		this.valign = Gtk.Align.END;
 		// this.halign = Gtk.Align.END;
@@ -35,7 +35,7 @@ public class FeedReader.ArticleViewUrlOverlay : Gtk.Revealer {
 
 		Utils.set_widget_margin (this, 6);
 
-		this.add (grid);
+		this.set_child (grid);
 	}
 
 	public void setURL (string uri, Gtk.Align align) {

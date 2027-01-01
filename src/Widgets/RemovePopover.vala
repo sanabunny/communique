@@ -23,7 +23,7 @@ public class FeedReader.RemovePopover : Gtk.Popover {
 
 	public RemovePopover(Gtk.Widget parent, FeedListType type, string id)
 	{
-		this.relative_to = parent;
+		this.set_parent(parent);
 		this.position = Gtk.PositionType.TOP;
 		m_type = type;
 		m_id = id;
@@ -48,7 +48,8 @@ public class FeedReader.RemovePopover : Gtk.Popover {
 		removeButton.get_style_context().add_class("destructive-action");
 		removeButton.clicked.connect(removeX);
 		Utils.set_widget_margin (removeButton, 6);
-		this.add(removeButton);
+		this.set_child(removeButton);
+		this.popup();
 	}
 
 	public void removeX()

@@ -55,7 +55,7 @@ public class FeedReader.mediaRow : Gtk.ListBoxRow {
 		box.append (icon);
 		box.append (label);
 
-		this.add(box);
+		this.set_child(box);
 		Utils.set_widget_margin (this, 2);
 	}
 

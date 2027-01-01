@@ -59,7 +59,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 				closeWindow ();
 			}
 		});
-		this.add_controller (win_click);
+		((Gtk.Widget) this).add_controller (win_click);
 
 		m_imagePath = imagePath;
 
@@ -225,7 +225,7 @@ public class FeedReader.imagePopup : Gtk.Window {
 
 		var key_ctrl = new Gtk.EventControllerKey ();
 		key_ctrl.key_pressed.connect (keyPressed);
-		this.add_controller (key_ctrl);
+		((Gtk.Widget) this).add_controller (key_ctrl);
 
 		this.set_child (m_eventBox);
 		this.set_size_request((int)win_width, (int)win_height);
