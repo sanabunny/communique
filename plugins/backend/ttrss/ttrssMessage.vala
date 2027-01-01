@@ -114,6 +114,13 @@ public class FeedReader.ttrssMessage : GLib.Object {
 			});
 		}
 
+		if(settingsTweaks.get_boolean("ignore-tls-errors"))
+		{
+			m_message_soup.accept_certificate.connect((tls_peer_certificate, tls_peer_errors) => {
+				return true;
+			});
+		}
+
 		response_body = m_session.send_and_read(m_message_soup);
 		var status_code = m_message_soup.status_code;
 
