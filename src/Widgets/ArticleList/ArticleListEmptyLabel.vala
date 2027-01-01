@@ -81,7 +81,7 @@ public class FeedReader.ArticleListEmptyLabel : Gtk.Grid {
 				{
 					if(searchTerm != "")
 					{
-						message = _(@"No s articles that fit \"$search\" in tag \"$name\"");
+						message = _(@"No unread articles that fit \"$search\" in tag \"$name\"");
 					}
 					else
 					{
