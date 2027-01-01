@@ -102,8 +102,4 @@ plugin_test = executable(
   include_directories: include_directories('../../..')
 )
 
-if gtester.found()
-    test('Feedbin plugin', gtester, args:['-k', '-o', meson.build_root() + '/feedbin.gtester.log', plugin_test])
-else
-    test('Feedbin plugin', plugin_test)
-endif
+test('Feedbin plugin', plugin_test)

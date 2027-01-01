@@ -29,7 +29,6 @@ c_compiler = meson.get_compiler('c')
 
 # Other tools
 afl_fuzz = find_program('afl-fuzz', required:false) # american fuzzy lop
-gtester = find_program('gtester', required:false)
 
 # Dependencies
 gdk_pixbuf          = dependency('gdk-pixbuf-2.0')
@@ -327,9 +326,5 @@ foreach test_name : tests
     ]
   )
 
-  if gtester.found()
-      test(test_name, gtester, args:['-k', '-o', meson.build_root() + '/' + test_name.to_lower() + '.gtester.log', test_target])
-  else
-      test(test_name, test_target)
-  endif
+  test(test_name, test_target)
 endforeach

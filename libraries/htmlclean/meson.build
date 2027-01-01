@@ -24,8 +24,4 @@ htmlclean_test = executable(
   link_with: htmlclean_lib
 )
 
-if gtester.found()
-    test('Htmlclean library', gtester, args:['-k', '-o', meson.build_root() + '/htmlclean.gtester.log', htmlclean_test])
-else
-    test('Htmlclean library', htmlclean_test)
-endif
+test('Htmlclean library', htmlclean_test)

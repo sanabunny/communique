@@ -76,8 +76,4 @@ plugin_test = executable(
   include_directories: include_directories('../../..')
 )
 
-if gtester.found()
-	test('Local plugin', gtester, args:['-k', '-o', meson.build_root() + '/local.gtester.log', plugin_test])
-else
-	test('Local plugin', plugin_test)
-endif
+test('Local plugin', plugin_test)
