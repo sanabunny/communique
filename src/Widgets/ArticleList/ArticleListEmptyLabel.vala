@@ -189,7 +189,7 @@ public class FeedReader.ArticleListEmptyLabel : Gtk.Grid {
 		this.get_style_context().add_class(Gtk.STYLE_CLASS_DIM_LABEL);
 		// this.set_text(message);
 
-		var alert_view = new Granite.Widgets.AlertView ((_("No Results")), message, "edit-find-symbolic");
+		var alert_view = new Granite.Widgets.AlertView ((_("No Results")), GLib.Markup.escape_text (message), "edit-find-symbolic");
 		attach (alert_view, 0, 0);
 		alert_view.show_all ();
 	}
