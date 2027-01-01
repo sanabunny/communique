@@ -25,7 +25,7 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 	protected Gtk.Button m_login_button;
 	protected Gtk.Button m_logout_button;
 	protected Gtk.Spinner m_spinner;
-	protected Gtk.EventBox m_eventbox;
+	protected Gtk.Box m_eventbox;
 	protected Gtk.Box m_seperator_box;
 	protected bool m_isLoggedIN;
 	protected string m_id;
@@ -43,15 +43,15 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_iconStack.set_transition_duration(300);
 		m_labelStack = new Gtk.Stack();
 
-		m_eventbox = new Gtk.EventBox();
-		m_eventbox.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
-		m_eventbox.set_events(Gdk.EventMask.LEAVE_NOTIFY_MASK);
+		m_eventbox = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 0);
 		if(!m_systemAccount)
 		{
-			m_eventbox.enter_notify_event.connect(onEnter);
-			m_eventbox.leave_notify_event.connect(onLeave);
+			var motion = new Gtk.EventControllerMotion();
+			motion.enter.connect(() => { onEnter(); });
+			motion.leave.connect(() => { onLeave(); });
+			m_eventbox.add_controller(motion);
 		}
-		m_eventbox.add(m_iconStack);
+		m_eventbox.append(m_iconStack);
 
 		m_login_button = new Gtk.Button.with_label(_("Login"));
 		m_login_button.hexpand = false;

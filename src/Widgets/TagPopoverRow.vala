@@ -19,7 +19,6 @@ public class FeedReader.TagPopoverRow : Gtk.ListBoxRow {
 	private Gtk.Box m_box;
 	private Tag m_tag;
 	private Gtk.Image m_clear;
-	private Gtk.EventBox m_eventbox;
 	public signal void remove_tag(TagPopoverRow row);
 
 	public TagPopoverRow(Tag tag)
@@ -30,31 +29,33 @@ public class FeedReader.TagPopoverRow : Gtk.ListBoxRow {
 		circle.margin_start = 2;
 		circle.margin_end = 3;
 		var label = new Gtk.Label(tag.getTitle());
-		label.set_alignment(0, 0.5f);
+		label.xalign = 0;
+		label.yalign = 0.5f;
+		label.hexpand = true;
 		m_clear = new Gtk.Image.from_icon_name("edit-clear-symbolic");
 		m_clear.margin_end = 5;
 		m_clear.opacity = 0.7;
 
-		m_eventbox = new Gtk.EventBox();
-		m_eventbox.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
-		m_eventbox.set_events(Gdk.EventMask.LEAVE_NOTIFY_MASK);
-		m_eventbox.set_events(Gdk.EventMask.BUTTON_PRESS_MASK);
-		m_eventbox.enter_notify_event.connect(onEnter);
-		m_eventbox.leave_notify_event.connect(onLeave);
-		m_eventbox.button_press_event.connect(onClick);
-		m_eventbox.add(m_clear);
+		var motion = new Gtk.EventControllerMotion();
+		motion.enter.connect(() => { onEnter(); });
+		motion.leave.connect(() => { onLeave(); });
+		m_clear.add_controller(motion);
 
-		m_box.pack_start(circle, false, false, 0);
-		m_box.pack_start(label, true, true, 0);
-		m_box.pack_end(m_eventbox, false, false, 0);
+		var click = new Gtk.GestureClick();
+		click.pressed.connect(() => { onClick(); });
+		m_clear.add_controller(click);
+
+		m_box.append(circle);
+		m_box.append(label);
+		m_box.append(m_clear);
 
 		m_revealer = new Gtk.Revealer();
 		m_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN);
 		m_revealer.set_transition_duration(150);
-		m_revealer.add(m_box);
+		m_revealer.child = m_box;
 		m_revealer.set_reveal_child(true);
 
-		this.add(m_revealer);
+		this.child = m_revealer;
 		this.margin_top = 1;
 		this.margin_bottom = 1;
 	}

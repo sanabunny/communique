@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: 2021 Your Name <singharajdeep97@gmail.com>
 */
 
-public class FeedReader.FullscreenHeader : Gtk.EventBox {
+public class FeedReader.FullscreenHeader : Gtk.Box {
 
 	private Gtk.Revealer m_revealer;
 	private ColumnViewHeader m_header;
@@ -29,8 +29,8 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		});
 
 		var tag_button = new Gtk.Button ();
-		tag_button.add (tag_icon);
-		tag_button.set_focus_on_click (false);
+		tag_button.child = tag_icon;
+		tag_button.focus_on_click = false;
 		tag_button.set_tooltip_text (_("Tag article"));
 		tag_button.get_style_context ().add_class ("flat");
 		tag_button.clicked.connect (() => {
@@ -47,8 +47,8 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		m_header = new ColumnViewHeader ();
 
 		var print_button = new Gtk.Button ();
-		print_button.image = new Gtk.Image.from_icon_name ("printer");
-		print_button.set_focus_on_click (false);
+		print_button.child = new Gtk.Image.from_icon_name ("printer");
+		print_button.focus_on_click = false;
 		print_button.set_tooltip_text (_("Print article"));
 		print_button.get_style_context ().add_class ("flat");
 		print_button.clicked.connect (() => {
@@ -56,9 +56,9 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		});
 
 		var share_button = new Gtk.Button ();
-		share_button.add (share_icon);
-		share_button.set_relief (Gtk.ReliefStyle.NONE);
-		share_button.set_focus_on_click (false);
+		share_button.child = share_icon;
+		share_button.has_frame = false;
+		share_button.focus_on_click = false;
 		share_button.set_tooltip_text (_("Export or Share this article"));
 
 		share_button.clicked.connect (() => {
@@ -74,7 +74,7 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		});
 
 		var shortcut_button = new Gtk.Button ();
-		shortcut_button.image = new Gtk.Image.from_icon_name("preferences-desktop-keyboard");
+		shortcut_button.child = new Gtk.Image.from_icon_name("preferences-desktop-keyboard");
 		shortcut_button.set_tooltip_text (_("Menu"));
 		shortcut_button.clicked.connect (() => {
 			new Shortcuts ();
@@ -100,32 +100,23 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 		m_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_DOWN);
 		m_revealer.set_transition_duration (300);
 		m_revealer.valign = Gtk.Align.START;
-		m_revealer.add (fullscreen_header);
+		m_revealer.child = fullscreen_header;
 
 		this.set_size_request (0, 80);
-		this.no_show_all = true;
-		this.enter_notify_event.connect ((event) => {
+		this.visible = false;
+		var motion = new Gtk.EventControllerMotion ();
+		motion.enter.connect (() => {
 			m_revealer.set_transition_duration (300);
 			m_revealer.set_reveal_child (true);
 			m_hover = true;
 			removeTimeout ();
-			return true;
 		});
-		this.leave_notify_event.connect ((event) => {
-			if (event.detail == Gdk.NotifyType.INFERIOR) {
-				return false;
-			}
-
-			if (event.detail == Gdk.NotifyType.NONLINEAR_VIRTUAL) {
-				return false;
-			}
-
+		motion.leave.connect (() => {
 			m_hover = false;
 
 			if (m_popover) {
-				return false;
+				return;
 			}
-
 
 			removeTimeout ();
 			m_timeout_source_id = GLib.Timeout.add (500, () => {
@@ -134,10 +125,9 @@ public class FeedReader.FullscreenHeader : Gtk.EventBox {
 				m_timeout_source_id = 0;
 				return false;
 			});
-
-			return true;
 		});
-		this.add (m_revealer);
+		this.add_controller (motion);
+		this.append (m_revealer);
 		this.valign = Gtk.Align.START;
 	}
 

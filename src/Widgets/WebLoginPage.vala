@@ -13,7 +13,7 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.WebLoginPage : Gtk.Bin {
+public class FeedReader.WebLoginPage : Gtk.Box {
 
 	private WebKit.WebView m_view;
 	private bool m_success = false;
@@ -29,7 +29,9 @@ public class FeedReader.WebLoginPage : Gtk.Bin {
 		m_view.set_settings(settings);
 		m_view.context_menu.connect(() => { return true; });
 		m_view.load_changed.connect(redirection);
-		this.add(m_view);
+		m_view.hexpand = true;
+		m_view.vexpand = true;
+		this.append(m_view);
 	}
 
 

@@ -48,21 +48,20 @@ public class FeedReader.LoginRow : Gtk.ListBoxRow {
 		var box = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 15);
 		box.margin_top = 2;
 		box.margin_bottom = 2;
-		box.pack_start(icon, false, false, 10);
-		box.pack_start(label, true, true, 0);
-		box.pack_end(m_infoStack, false, false, 10);
+		box.append(icon);
+		label.hexpand = true;
+		box.append(label);
+		box.append(m_infoStack);
 		var box2 = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
-		box2.pack_start(box);
-		box2.pack_start(new Gtk.Separator(Gtk.Orientation.HORIZONTAL));
+		box2.append(box);
+		box2.append(new Gtk.Separator(Gtk.Orientation.HORIZONTAL));
 
-		var eventbox = new Gtk.EventBox();
-		eventbox.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
-		eventbox.set_events(Gdk.EventMask.LEAVE_NOTIFY_MASK);
-		eventbox.enter_notify_event.connect(rowEnter);
-		eventbox.leave_notify_event.connect(rowLeave);
-		eventbox.add(box2);
+		var motion = new Gtk.EventControllerMotion();
+		motion.enter.connect(() => { rowEnter(); });
+		motion.leave.connect(() => { rowLeave(); });
+		box2.add_controller(motion);
 
-		this.add(eventbox);
+		this.child = box2;
 	}
 
 	public BackendInfo getInfo()
@@ -70,34 +69,16 @@ public class FeedReader.LoginRow : Gtk.ListBoxRow {
 		return m_info;
 	}
 
-	private bool rowEnter(Gdk.EventCrossing event)
+	private void rowEnter()
 	{
-		if(event.detail == Gdk.NotifyType.INFERIOR)
-		{
-			return true;
-		}
-
 		m_hovered = true;
 		m_infoStack.set_visible_child_name("button");
-		return true;
 	}
 
-	private bool rowLeave(Gdk.EventCrossing event)
+	private void rowLeave()
 	{
-		if(event.detail == Gdk.NotifyType.INFERIOR
-		|| event.detail == Gdk.NotifyType.VIRTUAL)
-		{
-			if(event.detail == Gdk.NotifyType.VIRTUAL)
-			{
-				m_hovered = false;
-			}
-			return true;
-		}
-
-
 		m_hovered = false;
 		m_infoStack.set_visible_child_name("empty");
-		return true;
 	}
 
 	private void infoClicked()

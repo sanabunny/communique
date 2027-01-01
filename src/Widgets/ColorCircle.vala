@@ -13,104 +13,67 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.ColorCircle : Gtk.EventBox {
+public class FeedReader.ColorCircle : Gtk.DrawingArea {
 
-	private Gtk.Image m_icon;
-	private Gtk.Image m_icon_light;
 	private int m_color;
+	private bool m_hovered = false;
 	public signal void clicked(int color);
 
 	public ColorCircle(int color, bool clickable = true)
 	{
 		m_color = color;
-		m_icon = new Gtk.Image.from_surface (drawIcon());
-		m_icon_light = new Gtk.Image.from_surface(drawIcon(true));
-
-		this.set_events(Gdk.EventMask.BUTTON_PRESS_MASK);
-		this.set_events(Gdk.EventMask.ENTER_NOTIFY_MASK);
-		this.set_events(Gdk.EventMask.LEAVE_NOTIFY_MASK);
-		this.set_size_request(16, 16);
+		set_content_width(16);
+		set_content_height(16);
+		set_draw_func(drawIcon);
 
 		if(clickable)
 		{
-			this.enter_notify_event.connect(IconEnter);
-			this.leave_notify_event.connect(IconLeave);
-			this.button_press_event.connect(IconClicked);
-		}
+			var motion = new Gtk.EventControllerMotion();
+			motion.enter.connect(() => {
+				m_hovered = true;
+				queue_draw();
+			});
+			motion.leave.connect(() => {
+				m_hovered = false;
+				queue_draw();
+			});
+			add_controller(motion);
 
-		this.add(m_icon);
+			var click = new Gtk.GestureClick();
+			click.button = 1;
+			click.pressed.connect((n_press, x, y) => {
+				if(n_press == 1)
+				{
+					Logger.debug("ColorCircle: click");
+					clicked(m_color);
+				}
+			});
+			add_controller(click);
+		}
 	}
 
 	public void newColor(int color)
 	{
 		m_color = color;
-		m_icon.set_from_surface(drawIcon());
-		m_icon_light.set_from_surface(drawIcon(true));
+		queue_draw();
 	}
 
-
-	private bool IconEnter()
+	private void drawIcon(Gtk.DrawingArea area, Cairo.Context context, int width, int height)
 	{
-		this.remove(m_icon);
-		this.add(m_icon_light);
-		return true;
-	}
-
-	private bool IconLeave()
-	{
-		this.remove(m_icon_light);
-		this.add(m_icon);
-		return true;
-	}
-
-	private bool IconClicked(Gdk.EventButton event)
-	{
-		if(event.button != 1)
-		{
-			return false;
-		}
-
-		switch(event.type)
-		{
-			case Gdk.EventType.BUTTON_RELEASE:
-			case Gdk.EventType.@2BUTTON_PRESS:
-			case Gdk.EventType.@3BUTTON_PRESS:
-			return false;
-		}
-
-		Logger.debug("ColorCircle: click");
-		clicked(m_color);
-		return true;
-	}
-
-
-	private Cairo.Surface drawIcon(bool light = false)
-	{
-		int scaleFactor = this.get_scale_factor();
-		int size = 16 * scaleFactor;
 		var color = Gdk.RGBA();
 		color.parse(Constants.COLORS[m_color]);
-		double lighten = 1.0;
-		if(light)
-		{
-			lighten = 0.7;
-		}
-
-		var surface = this.get_window().create_similar_image_surface(0, size, size, 0);
-		Cairo.Context context = new Cairo.Context(surface);
+		double lighten = m_hovered ? 0.7 : 1.0;
 
 		context.set_line_width(2);
 		context.set_fill_rule(Cairo.FillRule.EVEN_ODD);
 
-		double half = size/(2*scaleFactor);
-		context.set_source_rgba(color.red, color.green, color.blue, 0.6*lighten);
-		context.arc(half, half, half, 0, 2*Math.PI);
+		double half = double.min(width, height) / 2.0;
+		context.set_source_rgba(color.red, color.green, color.blue, 0.6 * lighten);
+		context.arc(half, half, half, 0, 2 * Math.PI);
 		context.fill_preserve();
 
-		context.arc(half, half, half-(half/4), 0, 2*Math.PI);
-		context.set_source_rgba(color.red, color.green, color.blue, 0.6*lighten);
-		context.fill_preserve();
-
-		return surface;
+		context.arc(half, half, half - (half / 4.0), 0, 2 * Math.PI);
+		context.set_source_rgba(color.red, color.green, color.blue, 0.6 * lighten);
+		context.fill();
 	}
 }

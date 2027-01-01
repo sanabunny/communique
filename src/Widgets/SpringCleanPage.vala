@@ -13,7 +13,7 @@
 //	You should have received a copy of the GNU General Public License
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
-public class FeedReader.SpringCleanPage : Gtk.Bin {
+public class FeedReader.SpringCleanPage : Gtk.Box {
 
 	private Gtk.Spinner m_spinner;
 	private Gtk.Box m_spinnerBox;
@@ -27,18 +27,22 @@ public class FeedReader.SpringCleanPage : Gtk.Bin {
 
 		var label = new Gtk.Label(_("Communique is cleaning the database.\nThis shouldn't take too long."));
 		label.get_style_context().add_class(Granite.STYLE_CLASS_H2_LABEL);
-		label.set_alignment(0, 0.5f);
+		label.xalign = 0;
+		label.yalign = 0.5f;
 		label.set_ellipsize (Pango.EllipsizeMode.END);
-		label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
-		label.set_line_wrap(true);
+		label.wrap_mode = Pango.WrapMode.WORD_CHAR;
+		label.wrap = true;
 		label.set_lines(2);
 
-		m_spinnerBox.pack_start(m_spinner, false, false, 0);
-		m_spinnerBox.pack_end(label, false, false, 0);
+		m_spinnerBox.append(m_spinner);
+		m_spinnerBox.append(label);
 
 		this.set_halign(Gtk.Align.CENTER);
 		this.set_valign(Gtk.Align.CENTER);
-		this.margin = 20;
-		this.add(m_spinnerBox);
+		this.margin_top = 20;
+		this.margin_bottom = 20;
+		this.margin_start = 20;
+		this.margin_end = 20;
+		this.append(m_spinnerBox);
 	}
 }
