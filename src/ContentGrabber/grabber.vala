@@ -106,7 +106,7 @@ public class FeedReader.Grabber : GLib.Object {
 		Logger.debug("Grabber: process article: " + m_articleURL);
 
 		try {
-			var uri = GLib.Uri.parse(m_articleURL, GLib.UriFlags.NONE);
+			GLib.Uri.parse(m_articleURL, GLib.UriFlags.NONE);
 		} catch (GLib.UriError e) {
 			Logger.error("No valid article-url?!?");
 			return false;

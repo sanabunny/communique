@@ -21,7 +21,6 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 	private InfoBar m_errorBar;
 	private Gtk.HeaderBar m_headerbar;
 	private static SettingsDialog? m_dialog = null;
-	private GLib.Settings settings;
 
 	public static SettingsDialog get_default () {
 		if (m_dialog == null) {
@@ -436,14 +435,5 @@ public class FeedReader.SettingsDialog : Gtk.Dialog {
 				font_changed ();
 			});
 		}
-	}
-
-	private Gtk.Label headline (string name) {
-		var headline = new Gtk.Label (name) {
-			halign = Gtk.Align.START,
-			xalign = 0
-		};
-		headline.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
-		return headline;
 	}
 }

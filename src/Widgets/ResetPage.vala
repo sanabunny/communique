@@ -14,8 +14,6 @@
 //	along with FeedReader.  If not, see <http://www.gnu.org/licenses/>.
 
 public class FeedReader.ResetPage : Gtk.Dialog {
-	private Gtk.Button reset_button;
-
 	private bool m_reset;
 
 	public signal void reset ();

@@ -64,8 +64,6 @@ public class FeedReader.ServiceSetup : Gtk.ListBoxRow {
 		m_logout_button.margin = 10;
 		m_logout_button.clicked.connect(logout);
 
-		var loggedIN = new Gtk.Image.from_icon_name("feed-status-ok", Gtk.IconSize.LARGE_TOOLBAR);
-
 		m_spinner = new Gtk.Spinner();
 		m_spinner.set_size_request(16, 16);
 

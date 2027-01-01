@@ -42,7 +42,6 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_name = name;
 		m_categorieID = categorieID;
 		m_unread_count = unread_count;
-		var rowhight = 30;
 		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 
 

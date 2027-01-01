@@ -294,8 +294,6 @@ public class FeedReader.MainWindow : Hdy.ApplicationWindow {
 
 		addProvider (path + "basics.css");
 
-		FeedListTheme theme = (FeedListTheme)Settings.general().get_enum("feedlist-theme");
-
 		// switch(theme)
 		// {
 		// 	case FeedListTheme.GTK:
