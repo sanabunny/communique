@@ -37,7 +37,7 @@ public class FeedReader.ColorPopover : Gtk.Popover {
 				tmpCircle = new ColorCircle (color);
 				tmpCircle.clicked.connect ( (color) => {
 					newColorSelected (color);
-					this.hide ();
+					this.popdown ();
 				});
 				m_grid.attach (tmpCircle, j, i, 1, 1);
 				++color;
@@ -47,7 +47,6 @@ public class FeedReader.ColorPopover : Gtk.Popover {
 		this.set_child (m_grid);
 		this.autohide = true;
 		this.set_parent (widget);
-		this.popup ();
 		this.set_position (Gtk.PositionType.BOTTOM);
 	}
 }

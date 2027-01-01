@@ -49,7 +49,12 @@ public class FeedReader.RemovePopover : Gtk.Popover {
 		removeButton.clicked.connect(removeX);
 		Utils.set_widget_margin (removeButton, 6);
 		this.set_child(removeButton);
-		this.popup();
+		this.closed.connect (() => {
+			this.unparent ();
+		});
+		if (this.get_parent () != null && this.get_parent ().get_root () != null) {
+			this.popup();
+		}
 	}
 
 	public void removeX()

@@ -34,7 +34,12 @@ public class FeedReader.SharePopover : Gtk.Popover {
 		this.autohide = true;
 		this.set_parent (widget);
 		this.set_position (Gtk.PositionType.BOTTOM);
-		this.popup ();
+		this.closed.connect (() => {
+			this.unparent ();
+		});
+		if (widget.get_root () != null) {
+			this.popup ();
+		}
 	}
 
 	public void refreshList () {

@@ -15,16 +15,26 @@
 
 public class FeedReader.localInterface : FeedServerInterface {
 
-	private localUtils m_utils;
+	private localUtils m_utils = new localUtils ();
 	private Soup.Session m_session;
 	private Gtk.ListBox m_feedlist;
 
-	public override void init(GLib.SettingsBackend? settings_backend, Secret.Collection secrets)
-	{
-		m_utils = new localUtils();
-		m_session = new Soup.Session();
+	construct {
+		m_session = new Soup.Session ();
 		m_session.user_agent = Constants.USER_AGENT;
 		m_session.timeout = 5;
+	}
+
+	public override void init(GLib.SettingsBackend? settings_backend, Secret.Collection secrets)
+	{
+		if (m_utils == null) {
+			m_utils = new localUtils ();
+		}
+		if (m_session == null) {
+			m_session = new Soup.Session ();
+			m_session.user_agent = Constants.USER_AGENT;
+			m_session.timeout = 5;
+		}
 	}
 
 	public override string getWebsite()

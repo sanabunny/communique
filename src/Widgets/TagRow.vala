@@ -32,6 +32,7 @@ public class FeedReader.TagRow : Gtk.ListBoxRow {
 		m_pop = new ColorPopover (m_circle);
 
 		m_circle.clicked.connect ((color) => {
+			m_pop.popup ();
 		});
 
 		m_pop.newColorSelected.connect ((color) => {

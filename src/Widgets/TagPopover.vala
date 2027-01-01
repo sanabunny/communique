@@ -87,7 +87,12 @@ public class FeedReader.TagPopover : Gtk.Popover {
 		this.set_child (m_box);
 		this.set_parent (widget);
 		this.set_position (Gtk.PositionType.BOTTOM);
-		this.popup ();
+		this.closed.connect (() => {
+			this.unparent ();
+		});
+		if (widget.get_root () != null) {
+			this.popup ();
+		}
 
 		if(m_tags.size == 0)
 		{
