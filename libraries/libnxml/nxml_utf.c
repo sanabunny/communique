@@ -442,7 +442,7 @@ int __nxml_utf_detection(char *r_buffer, size_t r_size, char **buffer,
 int64_t
 __nxml_int_charset(int ch, unsigned char *str, char *charset)
 {
-	if (charset && !strcasecmp(charset, "utf-8"))
+	if (charset && strcasecmp(charset, "utf-8"))
 	{
 		str[0] = ch;
 		return 1;
@@ -488,9 +488,9 @@ __nxml_int_charset(int ch, unsigned char *str, char *charset)
 	{
 		/* 21bits:  11110xxx 10xxxxxx 10xxxxxx 10xxxxxx */
 		str[0] = (ch >> 18) | 0xf0;
-		str[1] = ((ch >> 12) & 0x3f);
-		str[2] = ((ch >> 6) & 0x3f);
-		str[3] = (ch & 0x3f);
+		str[1] = ((ch >> 12) & 0x3f) | 0x80;
+		str[2] = ((ch >> 6) & 0x3f) | 0x80;
+		str[3] = (ch & 0x3f) | 0x80;
 		return 4;
 	}
 
