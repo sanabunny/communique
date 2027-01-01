@@ -46,7 +46,10 @@ public class FeedReader.CategoryRow : Gtk.ListBoxRow {
 		m_categorieID = categorieID;
 		m_unread_count = unread_count;
 		var rowhight = 30;
-		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+		m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+			margin_top = 2,
+			margin_bottom = 2
+		};
 
 
 		m_icon_collapsed = new Gtk.Image.from_icon_name ("pan-end-symbolic");

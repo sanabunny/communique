@@ -226,6 +226,16 @@ public class FeedReader.ArticleView : Gtk.Box {
 			m_progress.setPercentage (0);
 			m_progress.reveal (true);
 
+			string? accent_hex = null;
+			Gdk.RGBA accent_rgba;
+			if (m_currentView.get_style_context ().lookup_color ("accent_color", out accent_rgba)) {
+				accent_hex = "#%02x%02x%02x".printf (
+					(int) Math.round (accent_rgba.red * 255),
+					(int) Math.round (accent_rgba.green * 255),
+					(int) Math.round (accent_rgba.blue * 255)
+				);
+			}
+
 			m_currentView.load_html (
 				Utils.buildArticle (
 					article.getHTML (),
@@ -233,7 +243,8 @@ public class FeedReader.ArticleView : Gtk.Box {
 					article.getURL (),
 					article.getAuthor (),
 					article.getDateNice (true),
-					article.getFeedID ()
+					article.getFeedID (),
+					accent_hex
 				)
 			, "file://" + GLib.Environment.get_user_data_dir () + "/communique/data/images/");
 			return false;

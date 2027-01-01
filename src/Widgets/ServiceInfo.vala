@@ -15,7 +15,7 @@ public class FeedReader.ServiceInfo : Gtk.Box {
 	public ServiceInfo () {
 		Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
 		m_logo = new Gtk.Image.from_file ("");
-		m_logo.pixel_size = 48;
+		m_logo.pixel_size = 32;
 		m_label = new Gtk.Label ("") {
 			halign = Gtk.Align.CENTER,
 			margin_start = 10,
@@ -30,8 +30,8 @@ public class FeedReader.ServiceInfo : Gtk.Box {
 			halign = Gtk.Align.CENTER,
 			margin_start = 10,
 			margin_end = 10,
-			margin_top = 6,
-			opacity = 0.0
+			margin_top = 4,
+			visible = false
 		};
 		m_offline.get_style_context ().add_class ("osd");
 
@@ -43,8 +43,8 @@ public class FeedReader.ServiceInfo : Gtk.Box {
 		m_box.append (m_logo);
 		m_box.append (m_label);
 		m_box.append (m_offline);
-		m_box.margin_top = 20;
-		m_box.margin_bottom = 5;
+		m_box.margin_top = 12;
+		m_box.margin_bottom = 4;
 
 		m_spinner = new Gtk.Spinner ();
 
@@ -80,10 +80,10 @@ public class FeedReader.ServiceInfo : Gtk.Box {
 	}
 
 	public void setOffline () {
-		m_offline.opacity = 1.0;
+		m_offline.visible = true;
 	}
 
 	public void setOnline () {
-		m_offline.opacity = 0.0;
+		m_offline.visible = false;
 	}
 }

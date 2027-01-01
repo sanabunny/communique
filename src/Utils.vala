@@ -626,7 +626,7 @@ while(true)
 return result.data;
 }
 
-public static string buildArticle(string html, string title, string url, string? author, string date, string feedID)
+public static string buildArticle(string html, string title, string url, string? author, string date, string feedID, string? accent_color = null)
 {
 var article = new GLib.StringBuilder();
 string author_date = "";
@@ -787,6 +787,15 @@ for(int i = article.str.index_of(sourcefontsize_id, 0); i != -1; i = article.str
 	article.insert(i, small_size);
 }
 
+
+string accent_id = "$ACCENT";
+int accent_pos = article.str.index_of(accent_id);
+if (accent_pos != -1)
+{
+	string resolved_accent = (accent_color != null && accent_color != "") ? accent_color : "#3689e6";
+	article.erase(accent_pos, accent_id.length);
+	article.insert(accent_pos, resolved_accent);
+}
 
 try
 {

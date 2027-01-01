@@ -34,7 +34,9 @@ public class FeedReader.FeedRow : Gtk.ListBoxRow {
 		if (m_feed.getFeedID () != FeedID.SEPARATOR.to_string ()) {
 			var rowhight = 30;
 			m_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
-				hexpand = true
+				hexpand = true,
+				margin_top = 2,
+				margin_bottom = 2
 			};
 			m_icon = createFavIcon ();
 			m_icon.margin_start = level * 24 + 8;

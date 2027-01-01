@@ -233,26 +233,24 @@ public class FeedReader.feedList : Gtk.Box {
 		var allFeed = new Feed (FeedID.ALL.to_string (), _("All Articles"), "", unread);
 
 		var row_separator1 = new FeedRow (separatorFeed, "-1", 0);
+		row_separator1.get_style_context ().add_class ("fr-sidebar-separator-row");
 		var separator1 = new Gtk.Separator (Gtk.Orientation.HORIZONTAL);
 		separator1.get_style_context ().add_class ("fr-sidebar-separator");
-		separator1.margin_top = 6;
 		row_separator1.set_child (separator1);
 		row_separator1.sensitive = false;
 		m_list.append (row_separator1);
 
 
 		var row_all = new FeedRow (allFeed, "-1", 0);
-		row_all.margin_top = 6;
-		row_all.margin_bottom = 6;
 		m_list.append (row_all);
 		row_all.activateUnreadEventbox ((state == ArticleListState.MARKED) ? false : true);
 		row_all.setAsRead.connect (markSelectedRead);
 		row_all.reveal (true, 0);
 
 		var row_separator = new FeedRow (separatorFeed, "-1", 0);
+		row_separator.get_style_context ().add_class ("fr-sidebar-separator-row");
 		var separator = new Gtk.Separator (Gtk.Orientation.HORIZONTAL);
 		separator.get_style_context ().add_class ("fr-sidebar-separator");
-		separator.margin_bottom = 6;
 		row_separator.set_child (separator);
 		row_separator.sensitive = false;
 		m_list.append (row_separator);

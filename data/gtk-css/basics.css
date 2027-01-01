@@ -13,16 +13,34 @@ GtkEventBox {
 .addServiceButton,
 row {
 	outline: none;
-	padding: 0px;
-	border: none;
-	border-radius: 0px;
-	background-image: none;
 	padding: 0;
+	border: none;
+	background-image: none;
+}
+.sidebar row {
+	border-radius: 6px;
+	margin: 2px 6px;
+	padding: 2px 4px;
+	border: none;
+	outline: none;
+	transition: background-color 120ms ease;
+}
+.sidebar row.fr-sidebar-separator-row {
+	margin: 4px 12px;
+	padding: 0;
+	min-height: 1px;
+	background: none;
 }
 .article-list row {
-	border-bottom-width: 1px;
-	border-bottom-style: solid;
-	border-bottom-color: rgba(128, 128, 128, 0.3);
+	border: none;
+	border-radius: 8px;
+	margin: 4px 8px;
+	padding: 2px;
+	outline: none;
+	transition: background-color 120ms ease;
+}
+.article-list row:hover {
+	background-color: rgba(128, 128, 128, 0.08);
 }
 .destructive-action spinner {
 	color: white;
@@ -69,10 +87,11 @@ row {
 	font-style: normal;
 }
 .headline-read {
-	font-weight: normal;
+	font-weight: 500;
+	opacity: 0.78;
 }
 .headline-unread {
-	font-weight: bold;
+	font-weight: 700;
 }
 /*******************/
 /* split headerbar */

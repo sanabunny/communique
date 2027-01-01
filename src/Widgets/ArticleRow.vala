@@ -30,7 +30,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_revealer = new Gtk.Revealer ();
 		m_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_DOWN);
 		m_revealer.set_reveal_child (false);
-		this.set_size_request (0, 100);
+		this.set_size_request (0, 88);
 		this.set_child (m_revealer);
 
 		populate ();
@@ -66,8 +66,12 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_label.yalign = 0.2f;
 		m_label.set_tooltip_text (m_article.getTitle ());
 
-		var icon_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
-		icon_box.set_size_request (24, 0);
+		var icon_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 4) {
+			valign = Gtk.Align.CENTER,
+			margin_start = 6,
+			margin_end = 4
+		};
+		icon_box.set_size_request (18, 0);
 
 		var marked_icon = new Gtk.Image.from_icon_name ("starred");
 		var unread_icon = new Gtk.Image.from_icon_name ("mail-unread-symbolic") {
@@ -150,16 +154,13 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 		m_marked_eventbox.add_controller (marked_click);
 
 		m_icon = createFavIcon ();
-		m_icon.pixel_size = 24;
-		m_icon.vexpand = true;
+		m_icon.pixel_size = 16;
+		m_icon.vexpand = false;
 		m_icon.valign = Gtk.Align.CENTER;
 
-		m_marked_eventbox.margin_top = 5;
-		m_marked_eventbox.margin_bottom = 5;
+		m_marked_eventbox.margin_top = 2;
+		m_marked_eventbox.margin_bottom = 2;
 
-		icon_box.margin_start = 8;
-		icon_box.margin_end = 8;
-		icon_box.append (m_icon);
 		icon_box.append (m_unread_eventbox);
 		icon_box.append (m_marked_eventbox);
 
@@ -188,7 +189,7 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 
 		var feed = DataBase.readOnly ().read_feed (m_article.getFeedID ());
 		var feedLabel = new Gtk.Label (null) {
-			valign = Gtk.Align.START,
+			valign = Gtk.Align.CENTER,
 			halign = Gtk.Align.START,
 			hexpand = true
 		};
@@ -196,21 +197,23 @@ public class FeedReader.ArticleRow : Gtk.ListBoxRow {
 			feedLabel.set_markup (feed.getTitle ());
 		}
 		feedLabel.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
+		feedLabel.get_style_context ().add_class ("dim-label");
 		feedLabel.set_ellipsize (Pango.EllipsizeMode.END);
 		var dateLabel = new Gtk.Label (m_article.getDateNice ());
 		dateLabel.get_style_context ().add_class ("dim-label");
 		dateLabel.halign = Gtk.Align.END;
 		dateLabel.xalign = 1.0f;
 		dateLabel.yalign = 0.5f;
-		var date_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 10);
+		var date_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
+		date_box.append (m_icon);
 		date_box.append (feedLabel);
 		date_box.append (dateLabel);
 
 
-		var text_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
+		var text_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 3) {
 			hexpand = true
 		};
-		text_box.margin_end = 15;
+		text_box.margin_end = 10;
 		text_box.margin_top = 8;
 		text_box.margin_bottom = 8;
 		text_box.append (date_box);
