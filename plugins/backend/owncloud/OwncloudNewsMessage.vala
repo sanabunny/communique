@@ -157,7 +157,21 @@ public class FeedReader.OwnCloudNewsMessage : GLib.Object {
 			});
 		}
 
-		response_body = m_session.send_and_read(m_message_soup);
+		try
+		{
+			response_body = m_session.send_and_read(m_message_soup);
+		}
+		catch(GLib.Error e)
+		{
+			Logger.error("Nextcloud Message: send_and_read failed: " + e.message);
+			var tls_errors_on_err = m_message_soup.get_tls_peer_certificate_errors();
+			if(tls_errors_on_err != 0 && !settingsTweaks.get_boolean("ignore-tls-errors"))
+			{
+				Logger.info("TLS errors: " + Utils.printTlsCertificateFlags(tls_errors_on_err));
+				return ConnectionError.CA_ERROR;
+			}
+			return ConnectionError.NO_RESPONSE;
+		}
 		var status = m_message_soup.status_code;
 
 		if(status == 401)

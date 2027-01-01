@@ -204,7 +204,12 @@ public class FeedReader.Grabber : GLib.Object {
 			return false;
 		}
 
-		m_session.send_and_read(message);
+		try {
+			m_session.send_and_read(message);
+		} catch (GLib.Error e) {
+			Logger.warning(@"Grabber: checkContentType failed for $m_articleURL: $(e.message)");
+			return false;
+		}
 		var params = new GLib.HashTable<string, string>(null, null);
 		string? contentType = message.response_headers.get_content_type(out params);
 		if(contentType != null)
@@ -245,7 +250,14 @@ public class FeedReader.Grabber : GLib.Object {
 			msg.request_headers.append("DNT", "1");
 		}
 
-		var response_body = m_session.send_and_read(msg);
+		GLib.Bytes? response_body = null;
+		try {
+			response_body = m_session.send_and_read(msg);
+		} catch (GLib.Error e) {
+			Logger.warning(@"Grabber: download failed for $m_articleURL: $(e.message)");
+			msg.disconnect(handlerID);
+			return false;
+		}
 		msg.disconnect(handlerID);
 
 		if(response_body == null)

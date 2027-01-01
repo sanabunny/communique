@@ -630,7 +630,13 @@ public class FeedReader.grabberUtils : GLib.Object {
 				message_dlImg.request_headers.append("DNT", "1");
 			}
 
-			var response_body = session.send_and_read(message_dlImg);
+			GLib.Bytes? response_body = null;
+			try {
+				response_body = session.send_and_read(message_dlImg);
+			} catch (GLib.Error e) {
+				Logger.warning(@"grabberUtils.downloadImage: failed to download $fixedURL: $(e.message)");
+				return url;
+			}
 			var status = message_dlImg.status_code;
 
 			if(status == 200)
@@ -774,7 +780,12 @@ public class FeedReader.grabberUtils : GLib.Object {
 				{
 					return null;
 				}
-				session.send_and_read(message);
+				try {
+					session.send_and_read(message);
+				} catch (GLib.Error e) {
+					Logger.debug(@"Grabber: checkParent HEAD failed for $url: $(e.message)");
+					return null;
+				}
 				var params = new GLib.HashTable<string, string>(null, null);
 				string? contentType = message.response_headers.get_content_type(out params);
 				size = message.response_headers.get_content_length();
@@ -783,7 +794,12 @@ public class FeedReader.grabberUtils : GLib.Object {
 				{
 					return null;
 				}
-				session.send_and_read(message2);
+				try {
+					session.send_and_read(message2);
+				} catch (GLib.Error e) {
+					Logger.debug(@"Grabber: checkParent HEAD failed for $smallImgURL: $(e.message)");
+					return null;
+				}
 				origSize = message2.response_headers.get_content_length();
 				if(contentType != null)
 				{
